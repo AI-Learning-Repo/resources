@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Visualization 9a — Weight Tying &amp; Character Logits · Tiny-2.1</title>
+<style>
+:root{--ink:#142536;--muted:#526a7b;--line:#d4e2e9;--bg:#edf3f6;--paper:#fff;--sub:#f5f8fa;--teal:#087f78;--light:#e6f5ef;--blue:#246eaa;--blight:#e7f2fb;--gold:#b77519;--glight:#fff1d7;--shadow:0 12px 35px rgba(19,42,61,.075)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.54 system-ui,-apple-system,Segoe UI,Arial,sans-serif}button{font:inherit;cursor:pointer;color:inherit}button:disabled{opacity:.42;cursor:not-allowed}button:focus-visible,[role=tab]:focus-visible{outline:3px solid #3d9ac8;outline-offset:3px}h1,h2,h3{line-height:1.25}h1{font-size:clamp(29px,4.2vw,43px);letter-spacing:-.036em;margin:8px 0 12px}h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.025em;margin:0 0 12px}h3{font-size:17px;margin:0 0 10px}p{margin:0 0 12px}main{max-width:1140px;margin:0 auto;padding:36px 18px 70px}.eyebrow{color:var(--teal);font-weight:850;letter-spacing:.12em;font-size:12px;text-transform:uppercase}.intro{font-size:17px;color:var(--muted);max-width:900px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:var(--shadow);margin:24px 0}.section-num{font-size:12px;color:var(--teal);font-weight:900;letter-spacing:.10em;text-transform:uppercase;margin-bottom:7px}.small{font-size:13px;color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}.label{font-size:12px;font-weight:850;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}.pill{background:var(--light);color:#075e56;border:1px solid #b6dbd0;border-radius:30px;font-size:12px;font-weight:800;padding:5px 10px}.between{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lead{border-left:4px solid var(--teal);padding:3px 0 3px 15px;font-size:17px}.keypoint{border:1px solid #b6dbd0;background:#eef9f5;padding:14px 17px;border-radius:12px;margin:15px 0}.card{background:var(--sub);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.card.green{background:var(--light);border-color:#b6dbd0}.card.blue{background:var(--blight);border-color:#c1dcef}.card.gold{background:var(--glight);border-color:#ecd8af}.card-title{font-weight:830;margin-bottom:8px}.formula{padding:14px 17px;border-radius:13px;background:var(--sub);border:1px solid var(--line);text-align:center;overflow:auto;font-size:clamp(16px,2vw,20px);font-weight:780;margin:17px 0}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:780}.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.switches{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0}.switch{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 15px;font-weight:780}.switch[aria-pressed=true]{background:var(--light);border-color:var(--teal);color:#065e57;box-shadow:inset 0 0 0 1px var(--teal)}.flow-legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:10px 0 0}.swatch{width:13px;height:13px;display:inline-block;border-radius:4px;vertical-align:-2px;margin-right:5px}.diagram-wrap{border:1px solid var(--line);border-radius:15px;background:#fff;padding:8px;overflow:hidden}.flow-svg{width:100%;height:auto;display:block}.flow-svg .wire{fill:none;stroke:#bdcbd3;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s,stroke-width .15s}.flow-svg .wire.hot-input{stroke:var(--blue);stroke-width:7}.flow-svg .wire.hot-output{stroke:var(--teal);stroke-width:7}.flow-svg .node rect{fill:#f5f8fa;stroke:#c7d9e2;stroke-width:2}.flow-svg .node.primary rect{fill:#e6f5ef;stroke:#a6cebf}.flow-svg .node.score rect{fill:#e7f2fb;stroke:#a6cbe5}.flow-svg .node.active rect{stroke:var(--teal);stroke-width:4;fill:#d9f2e8}.flow-svg .node.active.score rect{stroke:var(--blue);fill:#d9edfc}.flow-svg .node text{fill:var(--ink);text-anchor:middle;font-weight:810;font-size:17px}.flow-svg .node .subtitle{font-weight:600;fill:var(--muted);font-size:13px}.flow-svg .path-label{fill:var(--muted);font-weight:800;font-size:15px}.flow-svg .path-label.live{fill:var(--teal)}.flow-svg .path-label.live-input{fill:var(--blue)}.explain-value{border:1px solid #b6dbd0;border-left:4px solid var(--teal);background:#f1faf6;border-radius:13px;padding:16px;margin:16px 0}.explain-value .label{color:#087068}.expression{font-size:clamp(15px,1.9vw,19px);font-weight:800;margin:7px 0;line-height:1.55;overflow-wrap:anywhere}.tiny-note{color:#516875;font-size:13px;margin:4px 0 0}.candidate-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.candidate{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:66px;min-height:66px;padding:7px 12px;background:var(--sub);border:1px solid var(--line);border-radius:12px}.candidate .glyph{font-size:24px;font-weight:830;line-height:1.2}.candidate small{font-size:11px;color:var(--muted)}.candidate.selected{background:var(--light);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.matrix-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start;margin:16px 0}.matrix-card{border:1px solid var(--line);background:var(--sub);border-radius:14px;padding:15px;min-width:0}.matrix-title{font-size:13px;font-weight:820;margin-bottom:8px}.vec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cell{min-width:0;text-align:center;padding:10px 3px;background:#fff;border:1px solid #d2dee6;border-radius:8px;font-weight:770;font-size:14px;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.cell.highlight{background:#d4f0e7;border:2px solid #138d81;padding:9px 2px}.cell.kernel{background:#dcebf9;border-color:#95bce0}.all-rows{display:flex;flex-direction:column;gap:7px}.embedding-row{display:grid;grid-template-columns:38px repeat(3,minmax(0,1fr));gap:5px;align-items:center;border-radius:10px;padding:5px;border:1px solid transparent}.embedding-row.selected{background:#ebf8f2;border-color:#91caba}.embedding-row .cell{padding:8px 2px;font-size:12px}.embedding-row.selected .cell{background:#fff;border-color:#8dc9b9}.symbol{font-size:20px;font-weight:820;text-align:center}.progress{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 15px}.progress .bar{height:7px;background:#dfe9ee;border-radius:10px}.progress .bar.complete{background:var(--teal)}.step-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.step-pick{min-height:62px;border:1px solid var(--line);border-radius:11px;text-align:left;padding:8px;background:#fff;font-size:12px;font-weight:760;line-height:1.3}.step-pick small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.step-pick.selected{background:var(--light);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.step-pick.past{background:#f2faf6}.workspace-body{border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px;min-height:215px}.workspace-body h3{margin:0 0 9px}.mathline{font-size:clamp(15px,2vw,19px);font-weight:790;line-height:1.6;overflow-wrap:anywhere}.score-list{display:flex;flex-direction:column;gap:8px}.score-line{display:grid;grid-template-columns:30px 56px minmax(0,1fr) 58px;align-items:center;gap:10px;padding:7px 8px;border:1px solid var(--line);border-radius:9px}.score-line.winner{background:#eaf8f2;border-color:#a1d7c7}.score-meter{height:17px;border-radius:7px;background:#e9eff2;overflow:hidden}.score-fill{height:100%;background:var(--teal);border-radius:7px;transition:width .13s}.score-line .value{font-size:13px;font-weight:760;text-align:right}.score-line .char{font-weight:840;font-size:19px;text-align:center}.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.buttons{display:flex;gap:8px;flex-wrap:wrap}.count{font-size:13px;color:var(--muted);font-weight:750}.shape-stack{display:flex;flex-direction:column;align-items:center;gap:9px;margin:15px auto;max-width:640px}.shape-box{border:1px solid var(--line);background:var(--sub);border-radius:13px;padding:13px 16px;text-align:center;width:100%}.shape-box .name{font-size:15px;font-weight:850}.shape-box .sh{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:780;color:var(--muted);margin-top:3px}.shape-box.focus{background:var(--light);border-color:#9ccdbf}.shape-box.blue{background:var(--blight);border-color:#c0dbe9}.down{font-size:25px;color:#7b9bac;font-weight:830;line-height:1}.tokens-inline{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}.token{border-radius:8px;border:1px solid var(--line);background:#fff;padding:6px 11px;min-width:38px;text-align:center;font-size:18px;font-weight:810}.token.last{background:var(--light);border-color:var(--teal)}.output-toggle{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0}.shape-explain{padding:14px 17px;border:1px solid #b6dbd0;background:#f0f9f5;border-radius:12px;font-size:14px}.footer{font-size:13px;color:var(--muted);margin:27px 4px}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}details{margin-top:15px;border:1px solid var(--line);border-radius:11px;padding:11px 14px}details summary{cursor:pointer;font-weight:800}details p{margin:12px 0 3px}
+@media(max-width:830px){.matrix-workspace{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.step-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){main{padding:20px 10px 46px}.panel{padding:17px 12px;border-radius:15px}.step-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate{min-width:54px;min-height:60px;padding:6px 8px}.score-line{grid-template-columns:24px 44px minmax(0,1fr) 49px;gap:5px;padding:6px}.score-line .value{font-size:12px}.flow-svg .node text{font-size:20px}.flow-svg .node .subtitle{font-size:14px}.flow-svg .path-label{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Tiny-2.1 · Module 2 · Visualization 9a</div>
+  <h1>From vectors back to characters</h1>
+  <p class="intro">The Transformer has produced a 96-number representation for each position. How does it choose which character comes next? Explore <strong>weight tying</strong>, calculate toy logits, and inspect the real tensor dimensions.</p>
+  <div class="keypoint"><strong>The central idea:</strong> The input embedding table is reused to <em>score</em> possible output characters. This is not a reverse lookup: the final vector is compared with every embedding row by a dot product.</div>
+
+  <section class="panel" id="concept" aria-labelledby="concept-title">
+    <div class="section-num">9a-1 · Concept</div>
+    <h2 id="concept-title">Why reuse the embedding matrix?</h2>
+    <p>At the input, an integer character ID selects one row from the embedding table. At the output, the final normalized vector is compared with <strong>every row of that same table</strong> to obtain a score for each possible character.</p>
+    <div class="switches" role="group" aria-label="Highlight an embedding table use">
+      <button type="button" class="switch" id="focus-input" aria-pressed="true">① Input: look up a row</button>
+      <button type="button" class="switch" id="focus-output" aria-pressed="false">② Output: score every row</button>
+    </div>
+    <div class="diagram-wrap">
+      <svg class="flow-svg" id="tie-diagram" viewBox="0 0 940 430" role="img" aria-labelledby="tie-title tie-desc">
+        <title id="tie-title">One embedding table used both for input lookup and output scoring</title>
+        <desc id="tie-desc">An input character ID uses the shared embedding table to retrieve a vector. The vector passes through the Transformer blocks and final RMSNorm. The same embedding table supplies rows used to calculate all vocabulary logits at the output. Use the buttons to highlight either path.</desc>
+        <defs>
+          <marker id="arr-muted-9a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#a3b4bf" stroke-width="1.4"/></marker>
+          <marker id="arr-blue-9a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#246eaa" stroke-width="1.4"/></marker>
+          <marker id="arr-teal-9a" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#087f78" stroke-width="1.4"/></marker>
+        </defs>
+        <path class="wire" id="wi-1" d="M175 84 L254 84" marker-end="url(#arr-muted-9a)"/>
+        <path class="wire" id="wi-2" d="M457 84 L543 84" marker-end="url(#arr-muted-9a)"/>
+        <path class="wire" id="wi-3" d="M453 317 L550 317" marker-end="url(#arr-muted-9a)"/>
+        <path class="wire" id="wi-4" d="M667 112 L667 278" marker-end="url(#arr-muted-9a)"/>
+        <path class="wire" id="wi-5" d="M785 317 L844 317" marker-end="url(#arr-muted-9a)"/>
+        <path class="wire" id="wi-shared-input" d="M350 278 L350 125" marker-end="url(#arr-muted-9a)"/>
+        <g class="node" id="node-input"><rect x="24" y="49" width="151" height="69" rx="13"/><text x="99" y="77">Character ID</text><text class="subtitle" x="99" y="99">e.g. '2'</text></g>
+        <g class="node" id="node-lookup"><rect x="254" y="49" width="203" height="69" rx="13"/><text x="355" y="77">Embedding lookup</text><text class="subtitle" x="355" y="99">Select one row</text></g>
+        <g class="node score" id="node-transformer"><rect x="543" y="41" width="246" height="77" rx="13"/><text x="666" y="71">4 Transformer blocks</text><text class="subtitle" x="666" y="94">then final RMSNorm</text></g>
+        <g class="node primary" id="node-shared"><rect x="224" y="278" width="229" height="79" rx="14"/><text x="339" y="306">Shared table E</text><text class="subtitle" x="339" y="330">97 rows × 96 features</text></g>
+        <g class="node score" id="node-score"><rect x="550" y="278" width="235" height="79" rx="14"/><text x="667" y="307">Dot products</text><text class="subtitle" x="667" y="331">h · every E row</text></g>
+        <g class="node" id="node-logits"><rect x="844" y="278" width="88" height="79" rx="13"/><text x="888" y="308">97</text><text class="subtitle" x="888" y="330">logits</text></g>
+        <text class="path-label" id="label-in" x="123" y="162">Input: row → vector</text>
+        <text class="path-label" id="label-out" x="675" y="408" text-anchor="middle">Output: vector → scores</text>
+      </svg>
+    </div>
+    <div class="flow-legend"><span><span class="swatch" style="background:#246eaa"></span>Input lookup</span><span><span class="swatch" style="background:#087f78"></span>Output scoring</span><span><span class="swatch" style="background:#bdcbd3"></span>Inactive path</span></div>
+    <div class="explain-value" aria-live="polite">
+      <div class="label">Current focus</div>
+      <div class="expression" id="tie-formula">Input: E[character ID] → 96-number vector</div>
+      <p id="tie-explain" class="tiny-note">Select a token ID to retrieve its single embedding row. The table is learned during training.</p>
+    </div>
+    <div class="cols">
+      <div class="card blue"><div class="card-title">If the output had separate weights</div><p class="small">A second <span class="mono">97 × 96</span> matrix would add <strong>9,312 trainable parameters</strong>.</p></div>
+      <div class="card green"><div class="card-title">With weight tying</div><p class="small">The same <span class="mono">E</span> does both jobs. The output scores come from <span class="mono">h Eᵀ</span>; no separate vocabulary projection is required.</p></div>
+    </div>
+    <div class="formula mono">Input: E[id] &nbsp; · &nbsp; Output: logits = h × E<sup>T</sup></div>
+    <p class="small"><strong>Why the transpose?</strong> Each row of <span class="mono">E</span> is a 96-dimensional character vector. Its transpose puts those vectors in columns, so multiplying by <span class="mono">h</span> calculates one dot product per character.</p>
+  </section>
+
+  <section class="panel" id="calculation" aria-labelledby="calc-title">
+    <div class="section-num">9a-2 · Numerical intuition</div>
+    <div class="between"><h2 id="calc-title">Calculate the next-character scores</h2><span class="pill">5 interactive steps</span></div>
+    <p>Use a five-character <strong>toy vocabulary</strong> to follow the mathematics. The first three embedding rows reuse our illustrative values from Visualization 2. We add illustrative rows for <span class="mono">4</span> and newline.</p>
+    <div class="card green" style="margin:14px 0"><div class="label">Final normalized vector at the selected position</div><div class="expression mono">h = [0.80, 0.60, 0.20]</div><div class="tiny">Illustrative output vector, not a measured Tiny-2.1 activation.</div></div>
+    <div class="label">Select a candidate character</div>
+    <div class="candidate-row" id="candidates" role="group" aria-label="Choose a candidate character"></div>
+    <div class="matrix-workspace">
+      <div class="matrix-card"><div class="matrix-title">Final vector h · (1 × 3)</div><div class="vec" id="hidden-vector"></div><p class="tiny" style="margin:10px 0 0">This is the vector used to calculate every candidate's logit.</p></div>
+      <div class="matrix-card"><div class="matrix-title">Toy embedding table E · (5 × 3)</div><div class="all-rows" id="embedding-matrix"></div><p class="tiny" style="margin:10px 0 0">The highlighted row is the character currently selected above. The same rows would be used for input lookup.</p></div>
+    </div>
+    <div class="label">Choose a calculation step</div>
+    <div class="step-picks" id="step-picks" role="group" aria-label="Jump to a calculation step"></div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="workspace-body" id="step-body" aria-live="polite"></div>
+    <div class="explain-value" aria-live="polite">
+      <div class="label">Current computation</div>
+      <div class="expression mono" id="current-computation"></div>
+      <p class="tiny-note" id="computation-note"></p>
+    </div>
+    <div class="controls">
+      <div class="buttons"><button type="button" class="btn" id="prev-step">← Previous</button><button type="button" class="btn" id="reset-step">↺ Reset</button></div>
+      <div class="count" id="step-fraction">1 / 5</div>
+      <button type="button" class="btn primary" id="next-step">Next →</button>
+    </div>
+    <details><summary>Why use softmax if argmax already picks the largest logit?</summary><p>For <em>greedy decoding</em>, softmax is not necessary: the largest logit and largest softmax probability have the same character ID. Softmax is useful for interpreting relative likelihoods and for probabilistic sampling or cross-entropy loss.</p></details>
+    <p class="small" style="margin-top:13px"><strong>Toy-only probabilities:</strong> these are normalized across the five displayed candidates. The real model computes scores and probabilities across all <strong>97</strong> characters, so its probabilities will differ.</p>
+  </section>
+
+  <section class="panel" id="architecture" aria-labelledby="arch-title">
+    <div class="section-num">9a-3 · Tiny-2.1</div>
+    <h2 id="arch-title">How do 96 features become 97 scores?</h2>
+    <p>With the input <span class="mono">2+2?\n</span>, the model has five token positions. Follow the tensor shapes through the four blocks, the final RMSNorm, and the shared embedding matrix.</p>
+    <div class="tokens-inline"><span class="token">2</span><span class="token">+</span><span class="token">2</span><span class="token">?</span><span class="token last">↵</span></div>
+    <div class="shape-stack">
+      <div class="shape-box"><div class="name">4 Transformer blocks</div><div class="sh">Hidden states · (1, 5, 96)</div></div><div class="down">↓</div>
+      <div class="shape-box"><div class="name">Final RMSNorm · nf</div><div class="sh">Still (1, 5, 96)</div></div><div class="down">↓</div>
+      <div class="shape-box focus"><div class="name">Multiply by emb.weight.T</div><div class="sh">(1, 5, 96) × (96, 97)</div></div><div class="down">↓</div>
+      <div class="shape-box blue"><div class="name">Logits for every position</div><div class="sh">(1, 5, 97)</div></div>
+    </div>
+    <div class="output-toggle" role="group" aria-label="Which logits do we inspect?">
+      <button type="button" class="switch" id="shape-all" aria-pressed="false">All five positions</button>
+      <button type="button" class="switch" id="shape-last" aria-pressed="true">Only the last position</button>
+    </div>
+    <div class="shape-explain" aria-live="polite">
+      <strong id="shape-caption">Select logits[:, -1, :] → (1, 97)</strong>
+      <p id="shape-details" style="margin:7px 0 0">The final position is the newline after the question. Its 97 scores predict the next character, which can be appended to the prompt in Visualization 9b.</p>
+    </div>
+    <div class="formula mono">logits = model(input_ids)[:, -1, :] &nbsp;→&nbsp; next_id = argmax(logits)</div>
+    <p class="small">In Tiny-2.1, the embedding matrix has shape <span class="mono">(97, 96)</span>. Its transpose has shape <span class="mono">(96, 97)</span>. Each of the four Transformer blocks preserves the 96-feature model width.</p>
+  </section>
+  <p class="footer"><strong>Next:</strong> Visualization 9b follows the predicted character through the autoregressive generation loop. All numerical values in the five-character calculation are illustrative; the architecture and tensor shapes correspond to Tiny-2.1.</p>
+</main>
+<script>
+(()=>{'use strict';
+const byId=id=>document.getElementById(id);
+const H=[.8,.6,.2];
+const data=[{ch:'2',desc:'digit 2',vec:[1,0,.2]},{ch:'+',desc:'plus sign',vec:[0,1,.1]},{ch:'?',desc:'question mark',vec:[.3,.4,.9]},{ch:'4',desc:'digit 4',vec:[2,1,.2]},{ch:'↵',desc:'newline',vec:[-.4,-.3,.2]}];
+const scores=data.map(({vec})=>vec.reduce((s,x,i)=>s+x*H[i],0));
+const exps=scores.map(Math.exp),total=exps.reduce((a,b)=>a+b,0),probs=exps.map(e=>e/total);
+const best=scores.indexOf(Math.max(...scores));
+const n=v=>Math.abs(v)<.000001?'0.00':v.toFixed(2);
+const sn=v=>v<0?'−'+n(-v):n(v);
+const addTerms=(vec)=>vec.map((v,i)=>`(${n(H[i])} × ${sn(v)})`).join(' + ');
+const steps=['Examine vectors','Calculate dot product','All character logits','Apply softmax','Choose the character'];
+let selected=3,step=0,concept='input',shapeMode='last';
+function setConcept(mode){
+  concept=mode;let input=mode==='input';byId('focus-input').setAttribute('aria-pressed',String(input));byId('focus-output').setAttribute('aria-pressed',String(!input));
+  ['wi-1','wi-2','wi-shared-input'].forEach(id=>{byId(id).setAttribute('class',`wire ${input?'hot-input':''}`);byId(id).setAttribute('marker-end',`url(#arr-${input?'blue':'muted'}-9a)`);});
+  ['wi-3','wi-4','wi-5'].forEach(id=>{byId(id).setAttribute('class',`wire ${input?'':'hot-output'}`);byId(id).setAttribute('marker-end',`url(#arr-${input?'muted':'teal'}-9a)`);});
+  ['node-input','node-lookup'].forEach(id=>byId(id).classList.toggle('active',input));
+  ['node-score','node-logits'].forEach(id=>byId(id).classList.toggle('active',!input));
+  byId('label-in').setAttribute('class','path-label '+(input?'live-input':''));byId('label-out').setAttribute('class','path-label '+(!input?'live':''));
+  byId('tie-formula').textContent=input?'Input: E[character ID] → one 96-number vector':'Output: h × Eᵀ → 97 logits (one per character)';
+  byId('tie-explain').textContent=input?'The input ID selects one embedding row. Only that row is looked up for the current token.':'The final normalized vector is dotted with every embedding row. Reusing E does not reverse the lookup; it produces scores for all 97 candidate characters.';
+}
+byId('focus-input').addEventListener('click',()=>setConcept('input'));
+byId('focus-output').addEventListener('click',()=>setConcept('output'));
+function renderCandidate(){
+  byId('candidates').innerHTML=data.map((d,i)=>`<button type="button" class="candidate ${selected===i?'selected':''}" data-cand="${i}" aria-pressed="${selected===i}"><span class="glyph">${d.ch}</span><small>${d.desc}</small></button>`).join('');
+  byId('hidden-vector').innerHTML=H.map(v=>`<div class="cell">${n(v)}</div>`).join('');
+  byId('embedding-matrix').innerHTML=data.map((d,i)=>`<div class="embedding-row ${selected===i?'selected':''}"><div class="symbol">${d.ch}</div>${d.vec.map(v=>`<div class="cell">${sn(v)}</div>`).join('')}</div>`).join('');
+}
+function barRows(mode){
+  return `<div class="score-list">${data.map((d,i)=>`<div class="score-line ${i===best?'winner':''}"><div class="char">${d.ch}</div><span class="mono value" style="text-align:center">${sn(scores[i])}</span><div class="score-meter"><div class="score-fill" style="width:${mode==='prob'?(100*probs[i]).toFixed(3):(100*(scores[i]+.5)/3).toFixed(3)}%"></div></div><div class="mono value">${mode==='prob'?(probs[i]*100).toFixed(1)+'%':i===best?'max':''}</div></div>`).join('')}</div>`;
+}
+function renderStep(){
+  renderCandidate();
+  byId('step-picks').innerHTML=steps.map((s,i)=>`<button type="button" class="step-pick ${i===step?'selected':i<step?'past':''}" data-step="${i}" ${i===step?'aria-current="step"':''}><small>Step ${i+1} of 5</small>${s}</button>`).join('');
+  byId('progress').innerHTML=steps.map((_,i)=>`<div class="bar ${i<=step?'complete':''}"></div>`).join('');
+  byId('step-fraction').textContent=`${step+1} / 5`;
+  byId('prev-step').disabled=step===0;byId('next-step').disabled=step===4;
+  const d=data[selected];let body='',expression='',note='';
+  if(step===0){
+    body=`<h3>Step 1 — Examine the shared embedding row</h3><p>Selected candidate: <strong>${d.desc}</strong>. Its learned-table row in our example is:</p><div class="card green"><div class="expression mono">E[${d.ch==='↵'?'newline':d.ch}] = [${d.vec.map(sn).join(', ')}]</div></div><p>The vector <span class="mono">h</span> and the candidate's embedding row both have <strong>three components</strong>.</p>`;
+    expression=`h = [${H.map(n).join(', ')}] · E[${d.ch}] = [${d.vec.map(sn).join(', ')}]`;
+    note='The selected row will be used to score this candidate. The input and output share E.';
+  } else if(step===1){
+    body=`<h3>Step 2 — Calculate a dot product</h3><p>Multiply corresponding components and add them to obtain one raw score, called a <strong>logit</strong>.</p><div class="card blue"><div class="mathline mono">${addTerms(d.vec)}</div><div class="expression mono">= ${sn(scores[selected])}</div></div><p>Choose a different character above to calculate another logit using the same final vector <span class="mono">h</span>.</p>`;
+    expression=`logit(${d.ch}) = ${sn(scores[selected])}`;
+    note='A larger dot product gives a larger raw character score; a logit is not yet a probability.';
+  }else if(step===2){
+    body=`<h3>Step 3 — Calculate every candidate's logit</h3><p>Apply the <em>same</em> dot-product operation to every embedding row:</p>${barRows('logit')}<p class="small" style="margin-top:10px">The longest bar is the largest logit. Bars are shown on a visual scale for this toy example, not as probabilities.</p>`;
+    expression=`logits = [${scores.map(sn).join(', ')}]`;
+    note='The largest score is for 4. All five scores are calculated from the same h.';
+  }else if(step===3){
+    body=`<h3>Step 4 — Convert scores to probabilities</h3><p>Softmax turns logits into probabilities that sum to 100% across the <strong>five toy candidates</strong>:</p><div class="formula mono" style="margin:12px 0">pᵢ = exp(zᵢ) / Σ exp(zⱼ)</div>${barRows('prob')}<p class="small" style="margin-top:10px">Sum of probabilities: <span class="mono">${(probs.reduce((a,b)=>a+b,0)*100).toFixed(1)}%</span>. All values are computed from the logits above.</p>`;
+    expression=`p(${d.ch}) = exp(${sn(scores[selected])}) / ${total.toFixed(4)} = ${(100*probs[selected]).toFixed(1)}%`;
+    note='Softmax is taken over all displayed candidates, never independently for one character.';
+  }else{
+    body=`<h3>Step 5 — Choose the next character</h3><div class="card green" style="text-align:center;padding:23px"><div class="label">Highest-scoring candidate</div><div style="font-size:56px;line-height:1.15;font-weight:870">${data[best].ch}</div><div class="expression mono">Logit ${sn(scores[best])} · Toy probability ${(100*probs[best]).toFixed(1)}%</div></div><p>The winning character is <strong>${data[best].desc}</strong>. In the next visualization, this character is appended and the model runs again to predict another character.</p>`;
+    expression=`argmax([${scores.map(sn).join(', ')}]) → ${data[best].ch}`;
+    note='Greedy argmax selects the highest logit. Softmax does not change which candidate wins.';
+  }
+  byId('step-body').innerHTML=body;byId('current-computation').textContent=expression;byId('computation-note').textContent=note;
+}
+byId('candidates').addEventListener('click',e=>{const b=e.target.closest('[data-cand]');if(!b)return;selected=Number(b.dataset.cand);renderStep();});
+byId('step-picks').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return;step=Number(b.dataset.step);renderStep();});
+byId('prev-step').addEventListener('click',()=>{step=Math.max(0,step-1);renderStep();});
+byId('next-step').addEventListener('click',()=>{step=Math.min(4,step+1);renderStep();});
+byId('reset-step').addEventListener('click',()=>{step=0;selected=3;renderStep();});
+function setShape(mode){
+  shapeMode=mode;byId('shape-all').setAttribute('aria-pressed',String(mode==='all'));byId('shape-last').setAttribute('aria-pressed',String(mode==='last'));
+  byId('shape-caption').textContent=mode==='last'?'Select logits[:, -1, :] → (1, 97)':'Complete logits tensor → (1, 5, 97)';
+  byId('shape-details').textContent=mode==='last'?'The final position is the newline after the question. Its 97 scores predict the next character, which can be appended to the prompt in Visualization 9b.':'All five positions receive 97 scores: each position predicts the character immediately following it. During greedy generation we take the scores from only the last position.';
+}
+byId('shape-all').addEventListener('click',()=>setShape('all'));byId('shape-last').addEventListener('click',()=>setShape('last'));
+setConcept('input');setShape('last');renderStep();
+})();
+</script>
+</body>
+</html>

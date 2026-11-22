@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>Tiny-2.1 — Visualizations</title>
+<style>
+  :root {
+    --ink: #152536;
+    --muted: #526579;
+    --line: #d8e2e9;
+    --surface: #f5f8fa;
+    --paper: #ffffff;
+    --bg: #eef3f6;
+    --accent: #087f78;
+    --teal: #e4f5ef;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .topbar {
+    flex: 0 0 auto;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 18px rgba(19, 42, 61, 0.05);
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .pill {
+    display: inline-block;
+    border-radius: 30px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 750;
+    background: var(--teal);
+    color: #075e56;
+    white-space: nowrap;
+  }
+
+  .pill.muted {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+
+  .picker-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 360px;
+    max-width: 680px;
+    min-width: 240px;
+  }
+
+  .picker-group label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  select:focus-visible,
+  .btn:focus-visible {
+    outline: 3px solid #149dcd;
+    outline-offset: 2px;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) { background: var(--surface); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+  .btn.accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn.accent:hover:not(:disabled) { background: #066b65; }
+
+  .viewer-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: var(--bg);
+  }
+
+  .empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .empty-card {
+    max-width: 480px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px;
+  }
+
+  .empty-card h2 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 20px;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 10px 12px; }
+    .picker-group label { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="eyebrow">Tiny-2.1 · Visualizations</span>
+        <span class="pill" id="viz-count">0 items</span>
+        <span class="pill muted" id="source-badge" hidden></span>
+      </div>
+
+      <div class="picker-group">
+        <label for="viz-select">Visualization:</label>
+        <select id="viz-select" aria-label="Select visualization"></select>
+        <button type="button" class="btn" id="prev-btn" title="Previous visualization">←</button>
+        <button type="button" class="btn" id="next-btn" title="Next visualization">→</button>
+      </div>
+
+      <div class="actions">
+        <a class="btn" id="open-tab" href="#" target="_blank" rel="noopener" title="Open current visualization in a new tab">Open ↗</a>
+        <button type="button" class="btn" id="clear-cache-btn" title="Clear remembered folder" hidden>Reset</button>
+        <button type="button" class="btn accent" id="folder-btn" title="Load all .html files from a local folder">Load folder…</button>
+        <input type="file" id="folder-input" webkitdirectory multiple accept=".html,.htm" hidden />
+      </div>
+    </header>
+
+    <main class="viewer-wrap">
+      <iframe id="viewer" title="Visualization viewer"></iframe>
+      <div class="empty" id="empty-state" hidden>
+        <div class="empty-card">
+          <h2>No visualizations loaded</h2>
+          <p>Click <strong>Load folder…</strong> to pick your folder of HTML files, or serve this directory over HTTP to auto-detect them.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Fallback list used only if no server directory or cached folder is present
+  const FALLBACK_VISUALIZATIONS = [
+    {
+      name: 'Visualization 1 — Next-Character Generation and Training',
+      file: 'visualization_1_generation_and_training.html'
+    },
+    {
+      name: 'Visualization 2 — Token Embeddings and Positional Embeddings',
+      file: 'visualization_2_token_and_position_embeddings.html'
+    }
+  ];
+
+  const DB_NAME = 'tiny21-viz-cache';
+  const STORE_NAME = 'folders';
+  const CACHE_KEY = 'last-folder';
+
+  const select = document.getElementById('viz-select');
+  const viewer = document.getElementById('viewer');
+  const emptyState = document.getElementById('empty-state');
+  const countBadge = document.getElementById('viz-count');
+  const sourceBadge = document.getElementById('source-badge');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const openTab = document.getElementById('open-tab');
+  const clearCacheBtn = document.getElementById('clear-cache-btn');
+  const folderBtn = document.getElementById('folder-btn');
+  const folderInput = document.getElementById('folder-input');
+
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const domParser = new DOMParser();
+
+  let items = [];
+  let objectUrls = [];
+
+  function extractTitle(htmlText, fallbackFilename) {
+    try {
+      const doc = domParser.parseFromString(htmlText, 'text/html');
+      const t = (doc.title || '').replace(/\s+/g, ' ').trim();
+      if (t) return t;
+    } catch (_) {}
+    return fallbackFilename
+      .replace(/\.html?$/i, '')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function sortItems(list) {
+    return list.slice().sort((a, b) => collator.compare(a.name, b.name));
+  }
+
+  function revokeBlobs() {
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+    objectUrls = [];
+  }
+
+  function setSourceLabel(label, showReset = false) {
+    sourceBadge.textContent = label;
+    sourceBadge.hidden = !label;
+    clearCacheBtn.hidden = !showReset;
+  }
+
+  function populateSelect(preferredKey) {
+    select.replaceChildren();
+    items.forEach((item, index) => {
+      const opt = document.createElement('option');
+      opt.value = String(index);
+      opt.textContent = item.name;
+      select.appendChild(opt);
+    });
+
+    const hasItems = items.length > 0;
+    countBadge.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+    select.disabled = !hasItems;
+    viewer.hidden = !hasItems;
+    emptyState.hidden = hasItems;
+
+    if (!hasItems) {
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+      openTab.style.pointerEvents = 'none';
+      openTab.style.opacity = '0.38';
+      return;
+    }
+
+    openTab.style.pointerEvents = '';
+    openTab.style.opacity = '';
+
+    let initialIndex = 0;
+    if (preferredKey) {
+      const match = items.findIndex(item => item.key === preferredKey || item.name === preferredKey);
+      if (match >= 0) initialIndex = match;
+    }
+    loadIndex(initialIndex, false);
+  }
+
+  function loadIndex(index, updateHash = true) {
+    if (index < 0 || index >= items.length) return;
+    const item = items[index];
+    select.value = String(index);
+    viewer.src = item.file;
+    viewer.title = item.name;
+    openTab.href = item.file;
+
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === items.length - 1;
+
+    if (updateHash) {
+      history.replaceState(null, '', '#' + encodeURIComponent(item.key));
+    }
+  }
+
+  // --- IndexedDB helpers for persisting "Load folder..." across refreshes ---
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+          req.result.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveCachedFolder(records) {
+    try {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(records, CACHE_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  async function loadCachedFolder() {
+    try {
+      const db = await openDB();
+      const records = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(CACHE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return Array.isArray(records) && records.length ? records : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function clearCachedFolder() {
+    try {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(CACHE_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  function recordsToItems(records) {
+    revokeBlobs();
+    return sortItems(records.map(rec => {
+      const url = URL.createObjectURL(new Blob([rec.html], { type: 'text/html' }));
+      objectUrls.push(url);
+      return { name: rec.name, file: url, key: rec.key };
+    }));
+  }
+
+  // --- Auto-discovery when served over HTTP(S) ---
+  async function tryServeApi() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return null;
+    try {
+      const res = await fetch('./api/files', { cache: 'no-store' });
+      if (!res.ok) return null;
+      const list = await res.json();
+      if (!Array.isArray(list) || !list.length) return null;
+      return sortItems(list.map(x => ({ name: x.name, file: x.file, key: x.file })));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function tryDirectoryListing() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return null;
+    try {
+      const res = await fetch('./', { cache: 'no-store' });
+      if (!res.ok) return null;
+      const html = await res.text();
+      const doc = domParser.parseFromString(html, 'text/html');
+      // If the server returned this viewer page itself (e.g., index.html), bail out
+      if (doc.getElementById('viz-select')) return null;
+
+      const selfName = (location.pathname.split('/').pop() || '').toLowerCase();
+      const seen = new Set();
+      const hrefs = [];
+
+      for (const a of doc.querySelectorAll('a[href]')) {
+        const rawHref = a.getAttribute('href');
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('?')) continue;
+        const url = new URL(rawHref, location.href);
+        if (url.origin !== location.origin) continue;
+        const filename = decodeURIComponent(url.pathname.split('/').pop() || '');
+        if (!/\.html?$/i.test(filename)) continue;
+        if (filename.toLowerCase() === selfName || filename.toLowerCase() === 'index.html') continue;
+        if (seen.has(filename)) continue;
+        seen.add(filename);
+        hrefs.push(filename);
+      }
+
+      if (!hrefs.length) return null;
+
+      const loaded = await Promise.all(hrefs.map(async filename => {
+        try {
+          const r = await fetch(filename, { cache: 'no-store' });
+          const text = r.ok ? await r.text() : '';
+          return { name: extractTitle(text, filename), file: filename, key: filename };
+        } catch (_) {
+          return { name: extractTitle('', filename), file: filename, key: filename };
+        }
+      }));
+      return sortItems(loaded);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // --- Events ---
+  select.addEventListener('change', () => loadIndex(Number(select.value)));
+  prevBtn.addEventListener('click', () => loadIndex(Number(select.value) - 1));
+  nextBtn.addEventListener('click', () => loadIndex(Number(select.value) + 1));
+  folderBtn.addEventListener('click', () => folderInput.click());
+
+  clearCacheBtn.addEventListener('click', async () => {
+    await clearCachedFolder();
+    revokeBlobs();
+    items = sortItems(FALLBACK_VISUALIZATIONS.map(x => ({ ...x, key: x.file })));
+    setSourceLabel('Default list', false);
+    populateSelect();
+  });
+
+  folderInput.addEventListener('change', async (event) => {
+    const files = Array.from(event.target.files || []);
+    const selfName = (location.pathname.split('/').pop() || '').toLowerCase();
+
+    const htmlFiles = files.filter(f => {
+      const lower = f.name.toLowerCase();
+      return /\.html?$/i.test(lower) && lower !== selfName && lower !== 'index.html' && lower !== 'viewer.html';
+    });
+
+    if (!htmlFiles.length) return;
+
+    const records = await Promise.all(htmlFiles.map(async file => {
+      const html = await file.text();
+      return {
+        key: file.name,
+        name: extractTitle(html, file.name),
+        html
+      };
+    }));
+
+    await saveCachedFolder(records);
+    items = recordsToItems(records);
+    setSourceLabel('Saved folder', true);
+    const hashKey = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+    populateSelect(hashKey);
+    folderInput.value = '';
+  });
+
+  window.addEventListener('hashchange', () => {
+    const target = decodeURIComponent(location.hash.slice(1));
+    const idx = items.findIndex(item => item.key === target || item.name === target);
+    if (idx >= 0 && idx !== Number(select.value)) {
+      loadIndex(idx, false);
+    }
+  });
+
+  // --- Startup ---
+  async function init() {
+    const hashKey = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+
+    // 1. Live server API (serve.py)
+    const apiItems = await tryServeApi();
+    if (apiItems) {
+      items = apiItems;
+      setSourceLabel('Auto · Live folder', false);
+      populateSelect(hashKey);
+      return;
+    }
+
+    // 2. Live HTTP directory listing (e.g., viewer.html + python3 -m http.server)
+    const dirItems = await tryDirectoryListing();
+    if (dirItems) {
+      items = dirItems;
+      setSourceLabel('Auto · Directory', false);
+      populateSelect(hashKey);
+      return;
+    }
+
+    // 3. Previously selected folder saved in IndexedDB (survives file:// refresh)
+    const cachedRecords = await loadCachedFolder();
+    if (cachedRecords) {
+      items = recordsToItems(cachedRecords);
+      setSourceLabel('Saved folder', true);
+      populateSelect(hashKey);
+      return;
+    }
+
+    // 4. Built-in fallback
+    items = sortItems(FALLBACK_VISUALIZATIONS.map(x => ({ ...x, key: x.file })));
+    setSourceLabel('Default list', false);
+    populateSelect(hashKey);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

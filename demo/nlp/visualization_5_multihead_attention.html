@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+<title>Visualization 5 — Scaling and Multi-Head Attention</title>
+<style>
+:root{--ink:#142536;--muted:#526a7b;--line:#d4e2e9;--bg:#edf3f6;--paper:#fff;--sub:#f5f8fa;--teal:#087f78;--light:#e6f5ef;--blue:#246eaa;--blight:#e7f2fb;--gold:#b77519;--glight:#fff1d7;--shadow:0 12px 35px rgba(19,42,61,.075)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.52 system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d9ac8;outline-offset:2px}[hidden]{display:none!important}
+main{max-width:1200px;margin:auto;padding:35px 20px 65px}.eyebrow{color:var(--teal);letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:800}h1{font-size:clamp(29px,3.5vw,42px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 10px}h2{font-size:clamp(24px,2.7vw,31px);line-height:1.2;margin:0 0 11px}h3{font-size:18px;margin:0 0 10px}p{margin:0 0 12px}.intro{max-width:910px;color:var(--muted);font-size:17px}.small{font-size:13px;color:var(--muted)}.label{text-transform:uppercase;letter-spacing:.055em;color:var(--muted);font-size:12px;font-weight:800;margin-bottom:9px}.mono{font:500 14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}.tabs{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 20px}.tab{border:1px solid var(--line);background:#fff;padding:12px 17px;border-radius:12px;font-weight:750;color:var(--ink)}.tab[aria-selected=true]{background:var(--teal);border-color:var(--teal);color:#fff}.panel{background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:clamp(17px,3vw,32px);box-shadow:var(--shadow)}.lead{border-left:4px solid var(--teal);padding-left:15px;font-size:17px;margin:13px 0 22px}.between{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.card{background:var(--sub);border:1px solid var(--line);border-radius:15px;padding:17px}.card.blue{background:var(--blight);border-color:#c1dcef}.card.green{background:var(--light);border-color:#b6dbd0}.card.gold{background:var(--glight);border-color:#e7d0a3}.card.white{background:#fff}.note{background:#ecf9f5;border:1px solid #badfd1;border-radius:12px;padding:13px 15px;margin:16px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:17px}.fourcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stack{display:flex;flex-direction:column;gap:13px}.line{height:1px;background:var(--line);margin:18px 0}.formula{background:var(--sub);border:1px solid var(--line);border-radius:13px;padding:16px;margin:13px 0;overflow-x:auto}.mathbig{font-size:clamp(18px,2.5vw,24px);font-weight:800}.controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 15px;font-weight:750;color:var(--ink)}.btn.primary,.btn.selected{background:var(--teal);color:#fff;border-color:var(--teal)}.counter{color:var(--muted);font-size:14px;font-weight:750}.choices{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.headbtn{border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:10px;font-weight:800}.headbtn.active{background:var(--teal);border-color:var(--teal);color:#fff}.barrow{display:grid;grid-template-columns:108px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:9px 0}.track{height:21px;background:#e2eaf0;border-radius:7px;overflow:hidden}.fill{height:100%;background:#148d81;border-radius:7px}.barval{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}.step-list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:17px 0}.stepname{border:1px solid var(--line);border-radius:10px;background:var(--sub);padding:9px 4px;text-align:center;font-size:12px;font-weight:700}.stepname.active{background:var(--light);border-color:#70b6a4}.stepname.done{background:#eef8f5}.workspace{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:11px;margin:14px 0}.matrixcard{background:var(--sub);border:1px solid var(--line);border-radius:13px;padding:12px;max-width:100%;overflow:auto}.matrixcard h3{font-size:15px;margin:0 0 2px;text-align:center}.matrixcard p{font-size:12px;text-align:center;color:var(--muted);margin:0 0 8px}.mrow{display:flex;align-items:center;gap:4px;margin:4px 0}.mrowlabel{width:32px;text-align:right;font-size:12px;color:var(--muted);font-weight:800}.cell{min-width:43px;height:37px;padding:5px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:#fff;font:650 12px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}.cell.active{background:#c8ede0;border-color:#5eaf9b}.cell.highlight{background:#ffe7bf;border-color:#d4af71}.cell.blocked{background:#f0f1f2;color:#9ba5ab}.symbol{font-size:26px;font-weight:800;color:#829baa;align-self:center}.vrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:white}.vrow.active{background:var(--light);border-color:#98cebc}.chip{border-radius:7px;border:1px solid var(--line);padding:7px 11px;background:white;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-variant-numeric:tabular-nums}.pill{background:var(--light);color:#075e56;font-size:12px;padding:5px 10px;font-weight:800;border-radius:25px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.headbox{border:1px solid var(--line);border-radius:12px;background:var(--sub);padding:12px;text-align:center}.heads{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.segment{min-width:0;flex:1;padding:12px 5px;border-radius:9px;text-align:center;background:var(--light);border:1px solid #a9d3c7}.segment:nth-child(2){background:var(--blight);border-color:#b7d7ec}.segment:nth-child(3){background:var(--glight);border-color:#e7d0a3}.segment:nth-child(4){background:#efeaff;border-color:#d5c7ed}.segment strong{display:block;font-size:13px}.segnum{font:600 12px/1.8 ui-monospace,Consolas,monospace;display:block;overflow-wrap:anywhere}.projection{padding:15px;border:1px solid #badfd1;border-radius:12px;background:#f1faf6}.selectrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.selectrow label{font-weight:750;font-size:14px}.selectrow select{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:white}.heatmap-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.heatmap-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--sub);min-width:0}.heatmap-card.selected{border:2px solid var(--teal);padding:13px;background:#f3fbf8}.heatmap-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.heatwrap{overflow:auto}.hm-table{border-collapse:separate;border-spacing:3px;margin:auto}.hm-table th{min-width:28px;font:750 11px ui-monospace,Consolas,monospace;color:var(--muted);text-align:center}.hm-table td{width:35px;height:32px;min-width:30px;border-radius:5px;text-align:center;font:600 11px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}.hm-table tr.selected td{outline:1px solid #047f75;outline-offset:-1px}.hm-table.large td{width:46px;height:37px;font-size:12px}.tokbtn{border:1px solid var(--line);border-radius:9px;background:white;min-width:43px;padding:8px 9px;font-weight:800}.tokbtn.active{background:var(--teal);border-color:var(--teal);color:white}.upload{border:1px dashed #a9bfce;background:#f7fbfd;border-radius:12px;padding:16px}.fileinput{max-width:100%;border:1px solid var(--line);border-radius:8px;background:white;padding:8px}.error{color:#ac3b2e;font-weight:750}.hiddenmsg{display:flex;align-items:center;justify-content:center;min-height:135px;color:var(--muted);font-size:14px;text-align:center}.codebox{background:#172b3c;color:#f0f5f8;padding:16px;border-radius:10px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre}.foot{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;color:var(--muted);font-size:13px}details{border:1px solid var(--line);border-radius:12px;padding:12px 15px;background:white;margin:12px 0}summary{cursor:pointer;font-weight:800}details p{margin:9px 0 0}
+@media(max-width:860px){main{padding:22px 12px 50px}.panel{padding:17px}.columns,.heatmap-panels{grid-template-columns:1fr}.fourcols{grid-template-columns:repeat(2,minmax(0,1fr))}.step-list{grid-template-columns:repeat(4,1fr)}.hm-table td{width:32px;height:30px}.barrow{grid-template-columns:92px minmax(0,1fr) 62px}.tab{padding:10px 12px}}@media print{body{background:#fff}.tabs,.controls,.upload{display:none}main{padding:0}.panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="eyebrow">Tiny-2.1 · Interactive visualization 5</div>
+ <h1>From scaled attention to four attention heads</h1>
+ <p class="intro">Continue from Visualization 4 using the four-character sequence <b>2 + 2 ?</b>. Explore why attention scores are scaled, how heads can distribute attention differently, how their outputs are combined, and how to inspect real attention from Tiny-2.1.</p>
+ <nav class="tabs" aria-label="Visualization views">
+  <button type="button" class="tab" id="tab-a" aria-selected="true">5a · Why √3?</button>
+  <button type="button" class="tab" id="tab-b" aria-selected="false">5b · Why four heads?</button>
+  <button type="button" class="tab" id="tab-c" aria-selected="false">5c · Combine heads</button>
+  <button type="button" class="tab" id="tab-d" aria-selected="false">5d · Real Tiny-2.1</button>
+ </nav>
+ <section class="panel" id="view-a">
+  <div class="between"><h2>5a · Why divide attention scores by √3?</h2><span class="pill">Scaling</span></div>
+  <p class="lead">A dot product adds up one multiplication for every vector dimension. With more dimensions, its magnitude can become larger. Scaling helps prevent softmax from becoming overly concentrated.</p>
+  <div class="formula mathbig mono">Attention(Q, K, V) = softmax( QKᵀ / √dₖ + M ) V</div>
+  <div class="columns">
+   <div class="card"><div class="label">Our example</div><div class="mathbig mono">dₖ = 3 → √3 ≈ 1.732</div><p class="small">Each Q and K vector has 3 components. The dot product is divided by √3 before softmax.</p></div>
+   <div class="card blue"><div class="label">Tiny-2.1</div><div class="mathbig mono">dₖ = 24 → √24 ≈ 4.899</div><p class="small">Tiny-2.1 uses 96 features split into four heads of 24 dimensions each.</p></div>
+  </div>
+  <h3 style="margin-top:24px">Compare attention distributions</h3>
+  <p>Start with three illustrative unscaled scores <span class="mono">[3, 1, 0]</span>. Dividing these scores by √3 before softmax makes the weights less extreme in this example.</p>
+  <div class="columns" id="a-comparison"></div>
+  <div class="note"><b>Why the square root?</b> If the components of Q and K are roughly independent, zero-centered, and have unit variance, a dot product over <i>dₖ</i> components has variance <i>dₖ</i>. Dividing by √<i>dₖ</i> brings its standard deviation to approximately 1. These are simplifying assumptions, not rules that every trained vector follows.</div>
+  <details><summary>Does √3 make the attention weights add up to 1?</summary><p>No. Scaling adjusts the scores. <b>Softmax</b> converts the scores into nonnegative weights that sum to 1.</p></details>
+  <div class="controls"><span class="small">Next: why use several different attention heads?</span><button class="btn primary" data-go="b">Continue to 5b →</button></div>
+ </section>
+ <section class="panel" id="view-b" hidden>
+  <div class="between"><h2>5b · Why multiple attention heads?</h2><span class="pill">Parallel views</span></div>
+  <p class="lead">One head produces one attention distribution for each query position. Multiple heads can learn different ways to choose and combine information from the same sequence.</p>
+  <div class="card blue" style="text-align:center;margin-bottom:17px"><div class="label">Selected query position</div><div style="font-size:35px;font-weight:800">?</div><div class="small">Last token in “2+2?” — it can attend to all four positions under a causal mask.</div></div>
+  <div class="choices" id="b-head-choices"></div>
+  <div class="columns">
+    <div class="card"><h3>Attention weights for the selected head</h3><div id="b-bars"></div><p class="small">Each row shows how much weight the selected head gives to a key position.</p></div>
+    <div class="card"><h3>Four heads can attend differently</h3><div id="b-mini-heads" class="grid4"></div><p class="small" style="margin-top:12px">All four heads run in parallel, not one after another.</p></div>
+  </div>
+  <div class="note">These four patterns are <b>illustrative</b>, not weights taken from Tiny-2.1. A trained head is not guaranteed to specialize in digits, operators, or any particular task.</div>
+  <div class="controls"><button class="btn" data-go="a">← Back to 5a</button><button class="btn primary" data-go="c">Continue to 5c →</button></div>
+ </section>
+ <section class="panel" id="view-c" hidden>
+  <div class="between"><h2>5c · How do four heads combine their outputs?</h2><span class="pill">Seven steps</span></div>
+  <p class="lead">Each head uses its own Q, K, and V matrices. The outputs are concatenated and then transformed by the output matrix Wₒ. Follow the calculation one step at a time.</p>
+  <div class="note"><b>Dimensions in this example:</b> 4 tokens × 3 features. Each of our four illustrative heads produces a <b>3D</b> context vector. Concatenation creates <b>12D</b>, and Wₒ projects it back to <b>3D</b>. Tiny-2.1 instead has 96D input, four 24D heads, 96D concatenation, and a 96D output projection.</div>
+  <div id="c-step-list" class="step-list"></div>
+  <div class="card" style="margin-top:14px"><div class="between"><h3 id="c-step-heading">Step 1</h3><span class="counter" id="c-step-count">1 / 7</span></div><div id="c-step-body"></div></div>
+  <div class="controls"><button class="btn" id="c-prev">← Previous</button><div><button class="btn" id="c-reset">Reset</button> <button class="btn primary" id="c-next">Next →</button></div></div>
+  <div class="controls"><button class="btn" data-go="b">← Back to 5b</button><button class="btn primary" data-go="d">Continue to 5d →</button></div>
+ </section>
+ <section class="panel" id="view-d" hidden>
+  <div class="between"><h2>5d · Compare real Tiny-2.1 attention across blocks</h2><span class="pill">Data from Colab</span></div>
+  <p class="lead">The same prompt passes through four Transformer blocks. Each block has independently trained attention weights and receives the output of the preceding block. Compare how a chosen head attends in each block.</p>
+  <div class="upload">
+   <div class="between"><div><b>Load attention data exported from Colab</b><div class="small">No invented attention weights are shown in this view.</div></div><input class="fileinput" type="file" accept=".json,application/json" id="d-file" aria-label="Select attention JSON file"></div>
+   <div class="small" id="d-status" style="margin-top:8px">No data loaded. Use the expandable export instructions below.</div>
+   <div class="error" id="d-error" role="alert" hidden></div>
+  </div>
+  <details id="d-export-details"><summary>Export the attention weights from a Colab notebook</summary>
+   <p>Run the code below <b>after loading the pretrained PyTorch model</b> as the variable <code>model</code>, as in Activity 1. It saves one attention matrix for each head of each Transformer block. This cell is for the PyTorch model; it does not require TensorFlow.</p>
+   <pre class="codebox" id="d-code">import json, torch
+import train2
+from google.colab import files
+
+# Assumes the PyTorch Tiny-2.1 model is already loaded as `model`.
+# For example, use the load_v2_bin() function from Activity 1.
+model = model.cpu().eval()
+prompt = "2+2?\n"
+idx = torch.tensor([train2.encode(prompt)], dtype=torch.long)
+
+with torch.no_grad():
+    x = model.emb(idx) + model.pos(torch.arange(idx.shape[1]))
+    all_blocks = []
+    for blk in model.blocks:
+        h = blk.n1(x)
+        B, T, D = h.shape
+        H = blk.c.H
+        split = lambda v: v.reshape(B, T, H, D // H).transpose(1, 2)
+        q, k = split(blk.q(h)), split(blk.k(h))
+        scores = (q @ k.transpose(-2, -1)) / ((D // H) ** 0.5)
+        future = torch.triu(torch.ones(T, T, dtype=torch.bool), diagonal=1)
+        weights = torch.softmax(scores.masked_fill(future, float('-inf')), dim=-1)
+        all_blocks.append(weights[0].cpu().tolist())
+        x = blk(x)
+
+payload = {
+    "prompt": prompt,
+    "tokens": ["↵" if c == "\n" else c for c in prompt],
+    "blocks": all_blocks  # [block][head][query][key]
+}
+with open("tiny_attention.json", "w") as f:
+    json.dump(payload, f)
+files.download("tiny_attention.json")</pre>
+   <button type="button" class="btn" id="d-copy">Copy Colab code</button>
+   <p class="small" style="margin-top:9px">The JSON contains the attention probabilities for the prompt, not model weights. The four blocks can exhibit different patterns; no particular pattern is guaranteed.</p>
+  </details>
+  <div id="d-data-section" hidden>
+   <div class="card blue" style="margin-top:15px"><div class="label">Prompt</div><div class="mono" id="d-prompt" style="font-weight:800"></div></div>
+   <div class="selectrow" style="margin:17px 0"><label for="d-head-select">Head</label><select id="d-head-select"></select><span class="small">All four blocks update together.</span></div>
+   <div class="label">Select a query character</div><div class="choices" id="d-query-select"></div>
+   <div id="d-heatmaps" class="heatmap-panels" style="margin:17px 0"></div>
+   <div class="card" id="d-large" style="margin-top:16px"></div>
+   <div class="note">The selected row describes which earlier token positions are attended to in this head. The heatmap shows attention probabilities, not a direct explanation of the model's final answer.</div>
+  </div>
+  <div class="controls"><button class="btn" data-go="c">← Back to 5c</button><span class="small">Run the export cell in the same Colab session where the pretrained model is loaded.</span></div>
+ </section>
+ <div class="foot">The numerical examples in 5a–5c are educational illustrations. Real Tiny-2.1 attention appears only after loading exported data in 5d. The full model contains more layers and operations beyond attention, including normalization, residual connections, and feed-forward networks.</div>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const f=x=>Math.abs(x)<1e-10?'0.00':x.toFixed(2);
+const f3=x=>Math.abs(x)<1e-10?'0.000':x.toFixed(3);
+const vec=a=>'['+a.map(f).join(', ')+']';
+const chars=['2','+','2','?'];
+const X=[[1.1,.2,.2],[.2,.9,.2],[1.4,-.1,.5],[.1,.7,1.1]];
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const mul=(v,M)=>M[0].map((_,j)=>M.reduce((s,row,i)=>s+v[i]*row[j],0));
+const softmax=v=>{let mx=Math.max(...v);let ex=v.map(x=>Math.exp(x-mx)),s=ex.reduce((a,b)=>a+b,0);return ex.map(x=>x/s)};
+const wa=[3,1,0],wb=wa.map(x=>x/Math.sqrt(3));
+function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function child(parent,tag,cls,txt){let node=el(tag,cls,txt);parent.appendChild(node);return node}
+function clear(parent){parent.replaceChildren()}
+function bars(parent,items,weights,percent=true){clear(parent);weights.forEach((w,i)=>{let row=child(parent,'div','barrow');child(row,'div','',items[i]);let track=child(row,'div','track');child(track,'div','fill').style.width=(w*100).toFixed(2)+'%';child(row,'div','barval',percent?(100*w).toFixed(1)+'%':f3(w))})}
+function matrix(parent,title,arr,opts={}){let b=child(parent,'div','matrixcard');child(b,'h3','',title);if(opts.sub)child(b,'p','',opts.sub);arr.forEach((row,i)=>{let line=child(b,'div','mrow');child(line,'span','mrowlabel',opts.names?.[i]??'');row.forEach((v,j)=>{let cls='cell';if(opts.active?.(i,j))cls+=' active';if(opts.highlight?.(i,j))cls+=' highlight';if(opts.blocked?.(i,j))cls+=' blocked';child(line,'span',cls,opts.blocked?.(i,j)?'×':typeof v==='number'?f(v):String(v))})});return b}
+function sym(parent,t){child(parent,'div','symbol',t)}
+let view='a';
+function tab(name){view=name;['a','b','c','d'].forEach(s=>{$('view-'+s).hidden=s!==name;$('tab-'+s).setAttribute('aria-selected',String(s===name))});if(name==='b')renderB();if(name==='c')renderC();if(name==='d')renderD()}
+['a','b','c','d'].forEach(s=>$('tab-'+s).addEventListener('click',()=>tab(s)));
+document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>{tab(btn.dataset.go);window.scrollTo({top:0,behavior:'smooth'})}));
+function initA(){let root=$('a-comparison');for(let [idx,title,source] of [[0,'Without scaling',wa],[1,'Scores divided by √3',wb]]){let b=child(root,'div','card');child(b,'h3','',title);let probs=softmax(source);child(b,'div','mono','Scores: ['+source.map(f).join(', ')+']');let target=child(b,'div','');bars(target,['Key 1','Key 2','Key 3'],probs);child(b,'p','small','Softmax outputs sum to '+probs.reduce((a,b)=>a+b,0).toFixed(3)+'.')}}
+const illustrated=[[.36,.12,.34,.18],[.10,.62,.12,.16],[.10,.09,.65,.16],[.15,.20,.20,.45]];
+let bHead=0;
+function renderB(){let opts=$('b-head-choices');clear(opts);illustrated.forEach((_,i)=>{let btn=child(opts,'button','headbtn'+(i===bHead?' active':''),'Head '+(i+1));btn.setAttribute('aria-pressed',String(i===bHead));btn.addEventListener('click',()=>{bHead=i;renderB()})});bars($('b-bars'),chars.map((c,i)=>`“${c}” · pos ${i}`),illustrated[bHead]);let grid=$('b-mini-heads');clear(grid);illustrated.forEach((row,i)=>{let block=child(grid,'div','headbox');child(block,'b','',`H${i+1}`);let peak=Math.max(...row);child(block,'div','mono',`${Math.round(peak*100)}%`);child(block,'div','small',`highest at pos ${row.indexOf(peak)}`)})}
+// Each illustrative head has its own learned-style 3×3 projections. Head 0 uses the same toy matrices as Visualization 4.
+const mats=[
+{Q:[[1,.2,0],[0,1,.2],[.1,0,1]],K:[[.6,.3,0],[.2,1,.1],[0,.2,.8]],V:[[.5,0,.2],[0,.8,0],[.1,.1,1.2]]},
+{Q:[[.5,.3,.2],[0,1,.3],[.4,0,.8]],K:[[1,0,.1],[.1,.5,.3],[0,.2,1.2]],V:[[.3,.4,0],[.1,.7,.2],[.5,0,.6]]},
+{Q:[[.9,0,.1],[.2,.5,.4],[0,.6,.8]],K:[[.4,.2,.3],[0,1,.2],[.6,0,.5]],V:[[.6,.1,0],[.3,.3,.4],[0,.5,.9]]},
+{Q:[[.3,.5,.1],[.1,.7,.1],[.4,.2,.9]],K:[[.5,.1,0],[.2,.4,.8],[.1,.2,1]],V:[[.2,.3,.4],[0,.9,.1],[.4,.1,.7]]}
+];
+const projections=mats.map(M=>Object.fromEntries(['Q','K','V'].map(k=>[k,X.map(x=>mul(x,M[k]))])));
+const queryIndex=3;
+const details=projections.map(p=>{let raw=p.K.map(k=>dot(p.Q[queryIndex],k)/Math.sqrt(3));let weights=softmax(raw);let context=[0,1,2].map(d=>weights.reduce((s,w,i)=>s+w*p.V[i][d],0));return {raw,weights,context}});
+const concat=details.flatMap(x=>x.context);
+// Output projection: one weighted average of the corresponding component in four heads. Matrix dimensions 12×3.
+const WO=Array.from({length:12},(_,i)=>[0,1,2].map(j=>(i%3===j?.25:0)));
+const output=mul(concat,WO);
+let cStep=0,cHead=0,cComponent=0;
+const stepNames=['Input vectors','Q/K/V projections','Scores & softmax','Four outputs','Concatenate','Output matrix Wₒ','Final vector'];
+function showHeadButtons(root){let bar=child(root,'div','choices');mats.forEach((_,i)=>{let btn=child(bar,'button','headbtn'+(i===cHead?' active':''),`Head ${i+1}`);btn.addEventListener('click',()=>{cHead=i;renderC()})})}
+function renderC(){let steps=$('c-step-list');clear(steps);stepNames.forEach((s,i)=>{let b=child(steps,'button','stepname'+(i===cStep?' active':i<cStep?' done':''),`${i+1}. ${s}`);b.addEventListener('click',()=>{cStep=i;renderC()})});$('c-step-heading').textContent=stepNames[cStep];$('c-step-count').textContent=(cStep+1)+' / 7';$('c-prev').disabled=cStep===0;$('c-next').disabled=cStep===6;
+let root=$('c-step-body');clear(root);
+if(cStep===0){child(root,'p','','The token and position embeddings from Visualization 2 form a 4 × 3 matrix X. Every head receives this same input.');let wp=child(root,'div','workspace');matrix(wp,'X (4 × 3)',X,{names:chars.map((c,i)=>c+i)});}
+else if(cStep===1){child(root,'p','','Each head transforms X using its own three 3 × 3 matrices, producing Q, K and V. Switch heads to compare the projections.');showHeadButtons(root);let w=child(root,'div','workspace');matrix(w,'Q',projections[cHead].Q,{sub:'4 × 3'});matrix(w,'K',projections[cHead].K,{sub:'4 × 3'});matrix(w,'V',projections[cHead].V,{sub:'4 × 3'});child(root,'div','note',`Each matrix comes from X × W. Head ${cHead+1} has independent Q/K/V projections.`)}
+else if(cStep===2){child(root,'p','','For the question mark at position 3, compare its query with all four keys, divide by √3, apply softmax, and combine the value vectors. Since “?” is last, causal masking allows all four positions.');showHeadButtons(root);let d=details[cHead];let w=child(root,'div','workspace');matrix(w,'Scaled scores (1 × 4)',[d.raw],{names:['?']});sym(w,'→');matrix(w,'Softmax (1 × 4)',[d.weights],{names:['?']});let b=child(root,'div','');bars(b,chars.map((ch,i)=>`Value at ${ch}${i}`),d.weights);child(root,'div','formula mono',d.weights.map((v,i)=>`${f3(v)} × ${vec(projections[cHead].V[i])}`).join(' + ')+' = '+vec(d.context));}
+else if(cStep===3){child(root,'p','','All four heads calculate their own context vectors at the same query position. Their results need not match.');let rows=child(root,'div','stack');details.forEach((d,i)=>{let row=child(rows,'div','vrow');child(row,'strong','',`Head ${i+1}`);child(row,'span','mono',vec(d.context))});child(root,'div','note','Each head produces three numbers. Four different attention computations run in parallel.');}
+else if(cStep===4){child(root,'p','','Concatenation places the four outputs end-to-end. It does not add or average them yet.');let segments=child(root,'div','heads');details.forEach((d,i)=>{let seg=child(segments,'div','segment');child(seg,'strong','',`Head ${i+1}`);d.context.forEach(v=>child(seg,'span','segnum',f(v)))});child(root,'div','formula mono','Concat = ['+concat.map(f).join(', ')+']');child(root,'div','note','3 + 3 + 3 + 3 = 12 dimensions.');}
+else if(cStep===5){child(root,'p','','Multiply the 12D concatenated vector by the 12 × 3 output matrix Wₒ to obtain a 3D output. Select an output component to inspect its exact calculation.');let comps=child(root,'div','choices');for(let j=0;j<3;j++){let btn=child(comps,'button','headbtn'+(j===cComponent?' active':''),`Output ${j+1}`);btn.addEventListener('click',()=>{cComponent=j;renderC()})}let wp=child(root,'div','workspace');matrix(wp,'Concat (1 × 12)',[concat],{sub:'A long 12D row'});sym(wp,'×');matrix(wp,'Wₒ (12 × 3)',WO,{sub:'Toy output projection',highlight:(r,c)=>c===cComponent});sym(wp,'=');matrix(wp,'Output (1 × 3)',[output],{active:(r,c)=>c===cComponent});let terms=concat.map((v,i)=>f(v)+'×'+f(WO[i][cComponent]));child(root,'div','formula mono',terms.join(' + ')+' = '+f(output[cComponent]));child(root,'p','small','Here Wₒ is an illustrative averaging projection (¼ for corresponding dimensions). In Tiny-2.1, Wₒ is learned.');}
+else{child(root,'p','','The four 3D head outputs are combined into one 3D vector by Wₒ.');let b=child(root,'div','card green');child(b,'div','label','Output for the “?” position');child(b,'div','mathbig mono',vec(output));let w=child(root,'div','workspace');matrix(w,'4 × 3D head vectors',details.map(d=>d.context),{names:['H1','H2','H3','H4']});sym(w,'→');matrix(w,'Concatenated (1 × 12)',[concat]);sym(w,'→');matrix(w,'Final (1 × 3)',[output]);child(root,'div','note','This attention output continues into a Transformer block, where residual connections, normalization, and a feed-forward network also matter.');}}
+$('c-prev').addEventListener('click',()=>{cStep=Math.max(0,cStep-1);renderC()});$('c-next').addEventListener('click',()=>{cStep=Math.min(6,cStep+1);renderC()});$('c-reset').addEventListener('click',()=>{cStep=0;cHead=0;cComponent=0;renderC()});
+let real=null,dHead=0,dQuery=0,dFocus=0;
+function checkData(obj){if(!obj||!Array.isArray(obj.blocks)||!obj.blocks.length)throw Error('JSON needs a nonempty blocks array.');if(!Array.isArray(obj.tokens)||obj.tokens.length<2)throw Error('JSON needs an array of token labels.');const T=obj.tokens.length;if(T>128)throw Error('Maximum supported length is 128.');const H=obj.blocks[0].length;if(!H||H>32)throw Error('The number of heads is invalid.');obj.blocks.forEach((block,b)=>{if(!Array.isArray(block)||block.length!==H)throw Error(`Block ${b} has an unexpected number of heads.`);block.forEach((m,h)=>{if(!Array.isArray(m)||m.length!==T)throw Error(`Block ${b}, head ${h}: incorrect query count.`);m.forEach((row,i)=>{if(!Array.isArray(row)||row.length!==T||row.some(v=>typeof v!=='number'||!Number.isFinite(v)||v<-.00001||v>1.00001))throw Error(`Block ${b}, head ${h}: invalid row ${i}.`);let sum=row.reduce((a,v)=>a+v,0);if(Math.abs(sum-1)>.03)throw Error(`Block ${b}, head ${h}: row ${i} does not sum to 1.`)})})});return {prompt:typeof obj.prompt==='string'?obj.prompt:obj.tokens.join(''),tokens:obj.tokens.map(x=>String(x)),blocks:obj.blocks}}
+function dataStatus(msg,bad=false){$('d-status').textContent=msg;$('d-error').hidden=!bad;if(bad)$('d-error').textContent=msg}
+$('d-file').addEventListener('change',async e=>{let file=e.target.files?.[0];if(!file)return;try{let parsed=JSON.parse(await file.text());real=checkData(parsed);dHead=0;dQuery=Math.min(real.tokens.length-1,4);dFocus=0;dataStatus(`Loaded ${real.blocks.length} blocks, ${real.blocks[0].length} heads, and ${real.tokens.length} token positions from ${file.name}.`);renderD()}catch(err){real=null;dataStatus('Could not read this attention file.',true);$('d-error').textContent=err.message;renderD()}});
+function heatTable(root,m,labels,selected,large=false){let wrap=child(root,'div','heatwrap');let table=child(wrap,'table','hm-table'+(large?' large':''));table.setAttribute('aria-label','Attention probability matrix');let tr=child(table,'tr');child(tr,'th','','');labels.forEach((t,i)=>child(tr,'th','',t==='\n'?'↵':String(t)));m.forEach((row,r)=>{let line=child(table,'tr',r===selected?'selected':'');child(line,'th','',String(labels[r]));row.forEach((w,c)=>{let td=child(line,'td','',w<.0005?'0':w.toFixed(2));td.style.background=`rgba(10,139,128,${.08+.83*Math.max(0,Math.min(1,w))})`;td.title=`query ${r}, key ${c}: ${(w*100).toFixed(2)}%`})})}
+function renderD(){if(!real){$('d-data-section').hidden=true;return}$('d-data-section').hidden=false;$('d-prompt').textContent=JSON.stringify(real.prompt);let sel=$('d-head-select');clear(sel);for(let i=0;i<real.blocks[0].length;i++){let op=child(sel,'option','',`Head ${i}`);op.value=String(i)}sel.value=String(dHead);let tokens=$('d-query-select');clear(tokens);real.tokens.forEach((tok,i)=>{let b=child(tokens,'button','tokbtn'+(i===dQuery?' active':''),String(tok));b.title='Query position '+i;b.addEventListener('click',()=>{dQuery=i;renderD()})});let grid=$('d-heatmaps');clear(grid);real.blocks.forEach((b,bi)=>{let card=child(grid,'div','heatmap-card'+(bi===dFocus?' selected':''));let title=child(card,'div','heatmap-title');child(title,'strong','',`Block ${bi}`);let btn=child(title,'button','btn'+(bi===dFocus?' selected':''),bi===dFocus?'Selected':'Enlarge');btn.addEventListener('click',()=>{dFocus=bi;renderD()});heatTable(card,b[dHead],real.tokens,dQuery)});let focus=$('d-large');clear(focus);child(focus,'h3','',`Block ${dFocus} · Head ${dHead} · Query position ${dQuery}`);heatTable(focus,real.blocks[dFocus][dHead],real.tokens,dQuery,true);let values=real.blocks[dFocus][dHead][dQuery];let row=child(focus,'div','');bars(row,real.tokens.map((t,i)=>`${JSON.stringify(t)} · ${i}`),values);let peak=Math.max(...values),key=values.indexOf(peak);child(focus,'div','note',`For this query, the largest attention weight in the selected head is ${(peak*100).toFixed(1)}%, assigned to key position ${key} (${JSON.stringify(real.tokens[key])}). This is a description of the weights, not evidence of a specific semantic role.`)}
+$('d-head-select').addEventListener('change',e=>{dHead=Number(e.target.value);renderD()});
+$('d-copy').addEventListener('click',async()=>{let txt=$('d-code').textContent;try{await navigator.clipboard.writeText(txt);$('d-copy').textContent='Copied!'}catch(e){let s=window.getSelection(),range=document.createRange();range.selectNodeContents($('d-code'));s.removeAllRanges();s.addRange(range);$('d-copy').textContent='Code selected — copy it'}setTimeout(()=>{$('d-copy').textContent='Copy Colab code'},1800)});
+initA();renderB();renderC();renderD();tab('a');
+})();
+</script>
+</body>
+</html>

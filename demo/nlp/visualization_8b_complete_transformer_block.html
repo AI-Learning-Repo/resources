@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Visualization 8b — Assemble the Transformer Block · Tiny-2.1</title>
+<style>
+:root{--ink:#142536;--muted:#526a7b;--line:#d4e2e9;--bg:#edf3f6;--paper:#fff;--sub:#f5f8fa;--teal:#087f78;--light:#e6f5ef;--blue:#246eaa;--blight:#e7f2fb;--gold:#b77519;--glight:#fff1d7;--shadow:0 12px 35px rgba(19,42,61,.075)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.54 system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.40;cursor:not-allowed}button:focus-visible,select:focus-visible,summary:focus-visible,[role=tab]:focus-visible,[data-goto]:focus-visible{outline:3px solid #3d9ac8;outline-offset:3px}h1,h2,h3{line-height:1.24}h1{font-size:clamp(29px,4.2vw,43px);letter-spacing:-.035em;margin:8px 0 12px}h2{font-size:clamp(21px,3vw,29px);letter-spacing:-.022em;margin:0 0 12px}h3{font-size:18px;margin:0 0 10px}p{margin:0 0 12px}main{max-width:1170px;margin:0 auto;padding:35px 18px 68px}.eyebrow{color:var(--teal);font-weight:850;letter-spacing:.12em;font-size:12px;text-transform:uppercase}.intro{color:var(--muted);font-size:17px;max-width:960px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:21px;padding:clamp(19px,3vw,31px);box-shadow:var(--shadow);margin:22px 0}.lead{border-left:4px solid var(--teal);padding:3px 0 3px 15px;font-size:17px}.small{font-size:13px;color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.label{font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:.055em;color:var(--muted);margin-bottom:7px}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}.pill{background:var(--light);color:#075e56;border:1px solid #b6dbd0;border-radius:30px;font-size:12px;font-weight:800;padding:5px 10px}.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{min-width:0;background:var(--sub);border:1px solid var(--line);border-radius:14px;padding:16px}.card.blue{background:var(--blight);border-color:#c1dcef}.card.green{background:var(--light);border-color:#b6dbd0}.card.gold{background:var(--glight);border-color:#ecd8af}.card-title{font-weight:820;font-size:16px;margin-bottom:9px}.formula{padding:14px 17px;border-radius:13px;background:var(--sub);border:1px solid var(--line);text-align:center;overflow-x:auto;font-size:clamp(15px,2.1vw,20px);font-weight:770;margin:16px 0}.keypoint{border:1px solid #b6dbd0;background:#eef9f5;padding:14px 17px;border-radius:12px;margin:15px 0}.section-number{font-size:12px;color:var(--teal);font-weight:900;letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px}.tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 18px}.tab{padding:13px 11px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;min-height:75px;font-weight:800;color:var(--ink);line-height:1.3}.tab small{display:block;font-size:12px;color:var(--muted);font-weight:650;margin-top:4px}.tab[aria-selected=true]{background:var(--light);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.view[hidden]{display:none}.view-intro{margin-bottom:21px;color:var(--muted)}.flow-inline{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin:16px 0}.flow-node{border:1px solid #b6dbd0;background:var(--light);border-radius:11px;padding:10px 15px;text-align:center;min-width:112px;font-weight:790}.flow-arrow{color:#7193a0;font-size:25px;font-weight:900}.diagram-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:18px;align-items:start}.svgframe{padding:10px 7px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;min-width:0}.block-svg{width:100%;height:auto;display:block}.block-svg .wire{fill:none;stroke:#9cb1bd;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.block-svg .branch{fill:none;stroke:#bcc8d0;stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}.block-svg .wire.active-wire{stroke:var(--blue);stroke-width:6}.block-svg .branch.active-branch{stroke:var(--teal);stroke-width:7}.block-svg .stage-node{cursor:pointer}.block-svg .stage-node rect{fill:#f5f8fa;stroke:#ccdce5;stroke-width:2}.block-svg .stage-node.norm rect{fill:#e6f5ef;stroke:#a6cfc1}.block-svg .stage-node.attention rect,.block-svg .stage-node.mlp rect{fill:#e7f2fb;stroke:#a6cae5}.block-svg .stage-node.addition rect{fill:#fff1d7;stroke:#e5c58e}.block-svg .stage-node.selected rect{fill:#cdeee2;stroke:var(--teal);stroke-width:4}.block-svg .stage-node.selected.attention rect,.block-svg .stage-node.selected.mlp rect{fill:#d4eafb;stroke:#246eaa}.block-svg .stage-node text{pointer-events:none;fill:#142536;text-anchor:middle;font-weight:780;font-size:19px}.block-svg .stage-node .sub{fill:#526a7b;font-weight:600;font-size:14px}.block-svg .aside-text{fill:#607b8a;font-size:15px;font-weight:800}.block-svg .aside-text.active{fill:var(--teal)}.block-svg .stage-node:focus{outline:none}.block-svg .stage-node:focus rect{stroke:#1478ae;stroke-width:5}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.step{background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:left;color:var(--ink);font-weight:750;font-size:13px;min-height:63px}.step small{display:block;color:var(--muted);font-weight:650;font-size:11px;margin-bottom:4px}.step.active{background:var(--light);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}.step.done{background:#f0faf6}.explain-value{border:1px solid #b6dbd0;border-left:4px solid var(--teal);background:#f1faf6;border-radius:13px;padding:16px;margin:16px 0}.explain-value .label{color:#087068}.expression{font-size:clamp(15px,1.8vw,20px);font-weight:800;line-height:1.55;overflow-wrap:anywhere;margin:6px 0}.tiny-note{color:#516875;font-size:13px;margin:4px 0 0}.controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.buttons{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;color:var(--ink);padding:10px 14px;font-weight:790}.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.counter{font-size:13px;color:var(--muted);font-weight:750}.shape-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:9px;background:#fff;border:1px solid #d2e0e6;margin-top:9px}.shape-line strong{font-size:13px}.shape-token{white-space:nowrap;background:#eaf3f8;color:#296a82;border-radius:7px;padding:4px 7px;font-weight:850;font-size:12px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:11px}.swatch{width:13px;height:13px;border-radius:4px;display:inline-block;vertical-align:-2px;margin-right:4px;border:1px solid #c3d4db}.stack-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.82fr);gap:19px;align-items:start}.stack-box{display:flex;flex-direction:column;align-items:center}.stack-top,.stack-bottom{width:min(100%,570px);background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;font-weight:770}.stack-block{border:2px solid var(--line);border-radius:13px;background:#fff;width:min(100%,570px);padding:14px 16px;text-align:left;color:var(--ink)}.stack-block.active{border-color:var(--teal);background:#ecf9f3;box-shadow:inset 0 0 0 1px var(--teal)}.stack-block .block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;font-weight:850}.stack-block .block-sub{font-size:12px;color:var(--muted);margin-top:6px}.stack-arrow{height:31px;display:flex;align-items:center;justify-content:center;color:#7695a5;font-size:23px;font-weight:850}.stack-arrow.active{color:var(--teal)}.big-number{font-size:28px;font-weight:860;font-variant-numeric:tabular-nums;line-height:1.2}.timeline{display:flex;gap:7px;margin:16px 0}.timeline .dot{height:8px;border-radius:7px;background:#dfe8ed;flex:1}.timeline .dot.active{background:var(--teal)}.compare-heads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}.compare-heads .card strong{font-size:21px;display:block;margin:5px 0 3px}.shape-list{display:flex;flex-direction:column;gap:10px;margin:16px 0}.shape-item{display:grid;grid-template-columns:minmax(180px,1fr) minmax(150px,.85fr) auto;gap:12px;align-items:center;border:1px solid var(--line);background:var(--sub);padding:12px;border-radius:12px}.shape-item.revealed{background:#f2faf6;border-color:#b6dbd0}.shape-item .shape-name{font-size:14px;font-weight:810}.shape-item .shape-explain{font-size:12px;color:var(--muted);margin-top:3px}.shape-select{width:100%;min-height:39px;padding:8px 10px;border:1px solid #b8cbd6;border-radius:9px;background:white;color:var(--ink);font-weight:730;font-size:13px}.shape-result{margin-top:8px;font-size:12px;color:#31586a}.shape-result.correct{color:#08736a}.shape-result.wrong{color:#a66312}.shape-check{border:1px solid var(--teal);background:#eaf7f1;color:#075b54;font-size:13px;font-weight:810;border-radius:9px;padding:9px 12px;white-space:nowrap}.shape-check:disabled{opacity:.7}.footer-note{color:var(--muted);font-size:13px;margin:27px 5px}details{margin:15px 0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 16px}details summary{cursor:pointer;font-weight:790}details p{margin-top:12px}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.94em}kbd{border:1px solid #ccd7dd;border-radius:5px;padding:1px 5px;background:white;font-size:12px}
+@media(max-width:820px){.diagram-layout,.stack-layout{grid-template-columns:minmax(0,1fr)}.svgframe{max-width:620px;margin:auto;width:100%}.tab{font-size:13px}.tab small{font-size:11px}}@media(max-width:620px){main{padding:24px 11px 50px}.panel{border-radius:16px;padding:16px}.tabbar{gap:5px}.tab{font-size:12px;min-height:87px;padding:10px 7px}.tab small{font-size:10px}.cards,.compare-heads{grid-template-columns:1fr}.shape-item{grid-template-columns:minmax(0,1fr) auto;gap:9px}.shape-item .shape-name-wrap{grid-column:1/-1}.shape-item .shape-select{grid-column:1}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{justify-content:center}.between{align-items:start}.svgframe{padding:4px 0}.block-svg .stage-node text{font-size:20px}.block-svg .stage-node .sub{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Tiny-2.1 · Module 2 · Visualization 8b</div>
+    <h1>Assemble the Complete Transformer Block</h1>
+    <p class="intro">RMSNorm, causal attention, residual shortcuts, and the ReLU MLP now become one block. Follow the paths, stack four blocks, then predict how each operation changes the tensor shape.</p>
+    <div class="formula mono">x<sub>mid</sub> = x + Attention(RMSNorm<sub>n1</sub>(x))<br>x<sub>out</sub> = x<sub>mid</sub> + MLP(RMSNorm<sub>n2</sub>(x<sub>mid</sub>))</div>
+  </header>
+
+  <section class="panel">
+    <div class="between"><h2 style="margin:0">Three connected views</h2><span class="pill">Standalone · No internet needed</span></div>
+    <div class="tabbar" role="tablist" aria-label="Visualization 8b views">
+      <button type="button" id="tab-1" class="tab" role="tab" aria-controls="view-1" aria-selected="true" tabindex="0">8b-1 · Assemble a block<small>Seven operations and two shortcuts</small></button>
+      <button type="button" id="tab-2" class="tab" role="tab" aria-controls="view-2" aria-selected="false" tabindex="-1">8b-2 · Stack four blocks<small>Sequential blocks vs. parallel heads</small></button>
+      <button type="button" id="tab-3" class="tab" role="tab" aria-controls="view-3" aria-selected="false" tabindex="-1">8b-3 · Track shapes<small>Predict the width at every stage</small></button>
+    </div>
+
+    <section id="view-1" class="view" role="tabpanel" aria-labelledby="tab-1">
+      <div class="section-number">View 8b-1 · One block</div>
+      <h2>Follow the complete computation</h2>
+      <p class="view-intro">The entire diagram stays visible as you advance through each operation. Select any node in the diagram or a step button to jump directly to it. Watch which path carries the original vector during each residual addition.</p>
+      <div class="diagram-layout">
+        <div>
+          <div class="svgframe">
+            <svg id="block-diagram" class="block-svg" viewBox="0 0 900 985" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One pre-normalized Tiny-2.1 Transformer block. Input branches around the first normalization and attention to residual addition one; the intermediate output branches around second normalization and MLP to residual addition two.">
+              <defs>
+                <marker id="arrow-muted-8b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8 Z" fill="#9cb1bd"/></marker>
+                <marker id="arrow-main-8b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8 Z" fill="#246eaa"/></marker>
+                <marker id="arrow-shortcut-8b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L8 4.5 L1 8 Z" fill="#087f78"/></marker>
+              </defs>
+              <path id="wire-0" class="wire" d="M455 101 V159" marker-end="url(#arrow-muted-8b)"/>
+              <path id="wire-1" class="wire" d="M455 215 V272" marker-end="url(#arrow-muted-8b)"/>
+              <path id="wire-2" class="wire" d="M455 345 V402" marker-end="url(#arrow-muted-8b)"/>
+              <path id="wire-3" class="wire" d="M455 477 V539" marker-end="url(#arrow-muted-8b)"/>
+              <path id="wire-4" class="wire" d="M455 595 V668" marker-end="url(#arrow-muted-8b)"/>
+              <path id="wire-5" class="wire" d="M455 741 V805" marker-end="url(#arrow-muted-8b)"/>
+              <path id="wire-6" class="wire" d="M455 873 V918" marker-end="url(#arrow-muted-8b)"/>
+              <path id="branch-1" class="branch" d="M570 72 H685 V440 H570" marker-end="url(#arrow-muted-8b)"/>
+              <path id="branch-2" class="branch" d="M570 509 H788 V843 H570" marker-end="url(#arrow-muted-8b)"/>
+              <text id="branch-label-1" class="aside-text" x="700" y="282">Shortcut 1: original x</text>
+              <text id="branch-label-2" class="aside-text" x="764" y="706" text-anchor="end">Shortcut 2: x_mid</text>
+
+              <g class="stage-node" data-goto="0" role="button" tabindex="0" aria-label="Step 1: Input vector X"><rect x="332" y="45" width="238" height="56" rx="12"/><text x="451" y="79">Input x</text></g>
+              <g class="stage-node norm" data-goto="1" role="button" tabindex="0" aria-label="Step 2: RMSNorm n1"><rect x="332" y="159" width="238" height="56" rx="12"/><text x="451" y="193">RMSNorm n1</text></g>
+              <g class="stage-node attention" data-goto="2" role="button" tabindex="0" aria-label="Step 3: Multi-head attention"><rect x="332" y="272" width="238" height="73" rx="12"/><text x="451" y="302">Causal attention</text><text class="sub" x="451" y="327">4 parallel heads</text></g>
+              <g class="stage-node addition" data-goto="3" role="button" tabindex="0" aria-label="Step 4: First residual addition"><rect x="332" y="402" width="238" height="75" rx="12"/><text x="451" y="431">+ Residual 1</text><text class="sub" x="451" y="457">x + attention update</text></g>
+              <g class="stage-node norm" data-goto="4" role="button" tabindex="0" aria-label="Step 5: RMSNorm n2"><rect x="332" y="539" width="238" height="56" rx="12"/><text x="451" y="573">RMSNorm n2</text></g>
+              <g class="stage-node mlp" data-goto="5" role="button" tabindex="0" aria-label="Step 6: Feed-forward MLP"><rect x="332" y="668" width="238" height="73" rx="12"/><text x="451" y="696">ReLU MLP</text><text class="sub" x="451" y="722">96 → 256 → 96</text></g>
+              <g class="stage-node addition" data-goto="6" role="button" tabindex="0" aria-label="Step 7: Second residual addition"><rect x="332" y="805" width="238" height="68" rx="12"/><text x="451" y="832">+ Residual 2</text><text class="sub" x="451" y="854">x_mid + MLP update</text></g>
+              <rect x="332" y="918" width="238" height="54" rx="12" fill="#f5f8fa" stroke="#ccdce5" stroke-width="2"/><text x="451" y="950" fill="#142536" text-anchor="middle" font-size="19" font-weight="780">Block output x_out</text>
+              <text x="285" y="50" fill="#607b8a" text-anchor="end" font-size="15">Shape:</text><text x="285" y="75" fill="#607b8a" text-anchor="end" font-size="15" font-family="monospace">(1, 5, 96)</text>
+              <text x="285" y="930" fill="#607b8a" text-anchor="end" font-size="15">Shape:</text><text x="285" y="955" fill="#607b8a" text-anchor="end" font-size="15" font-family="monospace">(1, 5, 96)</text>
+            </svg>
+          </div>
+          <div class="legend"><span><i class="swatch" style="background:#d4eafb;border-color:#246eaa"></i>Active calculation</span><span><i class="swatch" style="background:#d4f2e7;border-color:#087f78"></i>Active shortcut</span><span><i class="swatch" style="background:#fff1d7;border-color:#e0c38a"></i>Residual addition</span></div>
+        </div>
+        <div>
+          <div class="between" style="margin-bottom:12px"><strong>Choose an operation</strong><span id="step-counter" class="pill">Step 1 of 7</span></div>
+          <div id="block-steps" class="steps" aria-label="Transformer block calculation stages"></div>
+          <div class="explain-value" aria-live="polite">
+            <div class="label">Current operation</div>
+            <h3 id="op-title">Input</h3>
+            <div class="expression mono" id="op-formula"></div>
+            <p id="op-detail"></p>
+            <div class="shape-line"><strong>Input shape</strong><span class="shape-token mono" id="op-in-shape"></span></div>
+            <div class="shape-line"><strong>Output shape</strong><span class="shape-token mono" id="op-out-shape"></span></div>
+            <p class="tiny-note" id="op-note" style="margin-top:12px"></p>
+          </div>
+          <div class="controls">
+            <div class="buttons">
+              <button type="button" class="btn" id="previous-op">← Previous</button>
+              <button type="button" class="btn primary" id="next-op">Next →</button>
+              <button type="button" class="btn" id="reset-op">↺ Reset</button>
+            </div>
+            <span class="counter" id="step-fraction">1 / 7</span>
+          </div>
+          <details><summary>Why are there two residual additions?</summary><p>The attention sublayer updates each position using information from other allowed positions. The MLP then transforms features within each position. Each sublayer contributes an update to a preserved input: <span class="mono">x_mid = x + attention_output</span> and <span class="mono">x_out = x_mid + mlp_output</span>. The second shortcut carries <span class="mono">x_mid</span>, not the original embedding <span class="mono">x</span>.</p></details>
+        </div>
+      </div>
+      <div class="keypoint"><strong>Notice the order:</strong> Tiny-2.1 uses <strong>pre-normalization</strong>. RMSNorm runs before each sublayer; both shortcuts bypass that normalization and the associated computation. The residual addition takes place after the sublayer produces its output.</div>
+    </section>
+
+    <section id="view-2" class="view" role="tabpanel" aria-labelledby="tab-2" hidden>
+      <div class="section-number">View 8b-2 · Stack four blocks</div>
+      <h2>Four blocks in sequence</h2>
+      <p class="view-intro">One complete block refines the input representation. Tiny-2.1 passes its result to the next block, repeating the same architecture with new learned parameters. Select any block to follow the sequence.</p>
+      <div class="stack-layout">
+        <div class="stack-box">
+          <div class="stack-top"><div class="label">Before Block 0</div>Token + position embeddings <span class="mono">X⁽⁰⁾</span><div class="small mono">(1, 5, 96)</div></div>
+          <div class="stack-arrow" id="arr-top">↓</div>
+          <button type="button" id="select-block-0" class="stack-block active" data-block="0"><div class="block-head"><span>Transformer Block 0</span><span class="shape-token mono">96 → 96</span></div><div class="block-sub">RMSNorm → Attention → Residual → RMSNorm → MLP → Residual</div></button>
+          <div class="stack-arrow" id="arr-0">↓</div>
+          <button type="button" id="select-block-1" class="stack-block" data-block="1"><div class="block-head"><span>Transformer Block 1</span><span class="shape-token mono">96 → 96</span></div><div class="block-sub">Same design · independent learned parameters</div></button>
+          <div class="stack-arrow" id="arr-1">↓</div>
+          <button type="button" id="select-block-2" class="stack-block" data-block="2"><div class="block-head"><span>Transformer Block 2</span><span class="shape-token mono">96 → 96</span></div><div class="block-sub">Same design · independent learned parameters</div></button>
+          <div class="stack-arrow" id="arr-2">↓</div>
+          <button type="button" id="select-block-3" class="stack-block" data-block="3"><div class="block-head"><span>Transformer Block 3</span><span class="shape-token mono">96 → 96</span></div><div class="block-sub">Same design · independent learned parameters</div></button>
+          <div class="stack-arrow" id="arr-3">↓</div>
+          <div class="stack-bottom"><div class="label">After Block 3 · next topic</div>Final RMSNorm → weight-tied character logits <div class="small mono">(1, 5, 96) → (1, 5, 97)</div></div>
+        </div>
+        <div>
+          <div class="card green">
+            <div class="between"><div class="label">Selected sequential block</div><span id="selected-block-num" class="pill">Block 0</span></div>
+            <div class="big-number" id="block-flow-title">X⁽⁰⁾ → Block 0 → X⁽¹⁾</div>
+            <p style="margin-top:12px" id="block-description"></p>
+            <div class="shape-line"><strong>Input</strong><span class="shape-token mono">(1, 5, 96)</span></div>
+            <div class="shape-line"><strong>Output</strong><span class="shape-token mono">(1, 5, 96)</span></div>
+            <p class="tiny-note" style="margin-top:11px">These are tensor shapes and symbolic representations, not measured vector values from the pretrained model.</p>
+          </div>
+          <div class="timeline" aria-label="Block selection progress"><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="controls" style="margin-top:0"><div class="buttons"><button type="button" id="previous-stack" class="btn">← Previous</button><button type="button" id="next-stack" class="btn primary">Next block →</button><button type="button" id="reset-stack" class="btn">↺ Reset</button></div><span class="counter" id="stack-count">Block 0 · 1 / 4</span></div>
+          <div class="compare-heads">
+            <div class="card blue"><div class="label">Four attention heads</div><strong>Parallel</strong><p class="small">Inside each block, four heads compute attention on the same block input in parallel.</p></div>
+            <div class="card green"><div class="label">Four Transformer blocks</div><strong>Sequential</strong><p class="small">Block 1 receives Block 0's output; Block 2 receives Block 1's output, and so on.</p></div>
+          </div>
+          <details><summary>Does each block use identical weights?</summary><p>No. All four blocks share the same architecture, but each has its own learned RMSNorm gains, Q/K/V/output projections, and feed-forward weights. The tensor width stays 96 while the representations can change from one block to the next. There is no fixed rule that an early block handles one particular linguistic task.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-3" class="view" role="tabpanel" aria-labelledby="tab-3" hidden>
+      <div class="section-number">View 8b-3 · Tensor shapes</div>
+      <h2>Predict the shape before revealing it</h2>
+      <p class="view-intro">The prompt <code>"2+2?\n"</code> contains five characters. With one sequence in the batch, Tiny-2.1 has <strong>B = 1, T = 5, D = 96, H = 4</strong>, and each head has <strong>24</strong> features. Choose a shape for each operation, then check your answer.</p>
+      <div class="cards" style="margin-bottom:17px"><div class="card blue"><div class="label">Remember the axes</div><div class="mono">(Batch, Tokens, Features)</div><p class="small" style="margin-top:8px">Most block operations preserve <code>(1, 5, 96)</code>.</p></div><div class="card gold"><div class="label">Two temporary expansions</div><div class="mono">Heads: (1, 4, 5, 24)</div><div class="mono">MLP: (1, 5, 256)</div><p class="small" style="margin-top:8px">These shapes occur inside an attention or MLP sublayer.</p></div></div>
+      <div class="between"><strong>Shape challenge</strong><span class="pill" id="shapes-progress">0 / 11 revealed</span></div>
+      <div id="shape-list" class="shape-list" aria-label="Shape prediction questions"></div>
+      <div class="controls"><div class="buttons"><button type="button" class="btn primary" id="show-all-shapes">Reveal all</button><button type="button" class="btn" id="reset-shapes">↺ Reset all</button></div><span class="counter" id="shape-correct-counter">0 checked correct</span></div>
+      <div class="keypoint"><strong>Why return to 96?</strong> Both residual additions combine two tensors element by element. The attention output projection and the MLP's <code>f2</code> therefore return to the 96-feature model width. The number of characters (five) remains unchanged inside the Transformer blocks.</div>
+      <details><summary>Where does the final 97-dimensional vocabulary appear?</summary><p>After all four blocks, the final RMSNorm preserves <span class="mono">(1, 5, 96)</span>. Weight tying then uses the transpose of the 97 × 96 embedding table to create one score per vocabulary character, giving logits of shape <span class="mono">(1, 5, 97)</span>. This is only a preview: Visualization 9a will explore those dot products.</p></details>
+    </section>
+  </section>
+
+  <div class="footer-note">The example prompt and tensor shapes match Tiny-2.1's four-block, pre-normalized Transformer architecture. This view traces operations and shapes, not numerical activations from the pretrained checkpoint. Visualizations 4–5 cover attention, 6 covers RMSNorm, 7 covers shortcuts, and 8a covers the MLP. No external libraries or internet connection are required.</div>
+</main>
+<script>
+(()=>{
+  'use strict';
+  const byId=id=>document.getElementById(id);
+  let currentTab=1;
+  function chooseTab(n,focus=false){currentTab=n;for(const i of [1,2,3]){const t=byId('tab-'+i),p=byId('view-'+i),on=i===n;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;p.hidden=!on;}if(focus)byId('tab-'+n).focus();}
+  [1,2,3].forEach((i,ix,arr)=>{const t=byId('tab-'+i);t.addEventListener('click',()=>chooseTab(i));t.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const at=e.key==='Home'?0:e.key==='End'?2:(ix+(e.key==='ArrowRight'?1:-1)+3)%3;chooseTab(arr[at],true);});});
+  const stages=[
+    {name:'Input x',formula:'x = TokenEmbedding(ids) + PositionEmbedding(positions)',inShape:'(1, 5)',outShape:'(1, 5, 96)',detail:'The characters 2, +, 2, ?, and newline have become five 96-dimensional vectors. This is the representation entering Block 0.',note:'The two occurrences of 2 share the same token embedding but receive different position embeddings.'},
+    {name:'RMSNorm n1',formula:'h₁ = RMSNormₙ₁(x)',inShape:'(1, 5, 96)',outShape:'(1, 5, 96)',detail:'Normalize each token vector before attention. This first RMSNorm has its own learned 96-number gain vector.',note:'The shortcut carries the original x, not h₁. See Visualization 6.'},
+    {name:'Multi-head attention',formula:'a = OutputProjection(CausalAttention₄ₕₑₐdₛ(h₁))',inShape:'(1, 5, 96)',outShape:'(1, 5, 96)',detail:'Four causal heads gather information from allowed earlier positions in parallel. Their outputs are concatenated and projected back to 96 features.',note:'Inside attention, the four heads have shape (1, 4, 5, 24). The output projection returns to (1, 5, 96).'},
+    {name:'First residual addition',formula:'x_mid = x + a',inShape:'(1, 5, 96) + (1, 5, 96)',outShape:'(1, 5, 96)',detail:'The attention update a is added to the original input x. The green shortcut bypasses RMSNorm n1 and attention.',note:'This preserves a direct path from x to x_mid. The update is added element by element. See Visualization 7.'},
+    {name:'RMSNorm n2',formula:'h₂ = RMSNormₙ₂(x_mid)',inShape:'(1, 5, 96)',outShape:'(1, 5, 96)',detail:'Normalize the updated representation before feeding it into the MLP. The second RMSNorm has a different learned gain vector from n1.',note:'The second shortcut will preserve x_mid, not the original x.'},
+    {name:'Feed-forward MLP',formula:'m = f2(ReLU(f1(h₂)))',inShape:'(1, 5, 96)',outShape:'(1, 5, 96)',detail:'The same MLP processes each token position independently: 96 → 256 → 96. ReLU provides a nonlinear transformation.',note:'Inside the MLP, f1 temporarily creates (1, 5, 256) before f2 projects back to (1, 5, 96). See Visualization 8a.'},
+    {name:'Second residual addition',formula:'x_out = x_mid + m',inShape:'(1, 5, 96) + (1, 5, 96)',outShape:'(1, 5, 96)',detail:'Add the MLP update m to the preserved x_mid. This completes one Transformer block.',note:'The green shortcut is from x_mid. The result is passed to the next Transformer block without changing the tensor shape.'}
+  ];
+  let stage=0;
+  const wireByStage=[null,'wire-0','wire-1','wire-2','wire-3','wire-4','wire-5'];
+  function renderStage(){
+    byId('step-counter').textContent=`Step ${stage+1} of 7`;
+    byId('step-fraction').textContent=`${stage+1} / 7`;
+    byId('previous-op').disabled=stage===0;byId('next-op').disabled=stage===6;
+    byId('block-steps').innerHTML=stages.map((s,i)=>`<button type="button" class="step ${i===stage?'active':i<stage?'done':''}" data-stage="${i}" ${i===stage?'aria-current="step"':''}><small>Step ${i+1} of 7</small>${s.name}</button>`).join('');
+    const s=stages[stage];byId('op-title').textContent=s.name;byId('op-formula').textContent=s.formula;byId('op-detail').textContent=s.detail;byId('op-in-shape').textContent=s.inShape;byId('op-out-shape').textContent=s.outShape;byId('op-note').textContent=s.note;
+    document.querySelectorAll('#block-diagram [data-goto]').forEach(n=>{const active=Number(n.dataset.goto)===stage;n.classList.toggle('selected',active);n.setAttribute('aria-current',active?'step':'false');});
+    for(let i=0;i<7;i++){const wire=byId('wire-'+i),on=i===stage-1||(stage===6&&i===6);wire.classList.toggle('active-wire',on);wire.setAttribute('marker-end',`url(#arrow-${on?'main':'muted'}-8b)`);}
+    for(const [which,on] of [[1,stage===3],[2,stage===6]]){const branch=byId('branch-'+which);branch.classList.toggle('active-branch',on);branch.setAttribute('marker-end',`url(#arrow-${on?'shortcut':'muted'}-8b)`);byId('branch-label-'+which).classList.toggle('active',on);}
+  }
+  byId('block-steps').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){stage=Number(b.dataset.stage);renderStage();}});
+  document.querySelectorAll('#block-diagram [data-goto]').forEach(g=>{const activate=()=>{stage=Number(g.dataset.goto);renderStage();};g.addEventListener('click',activate);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});});
+  byId('previous-op').addEventListener('click',()=>{stage=Math.max(0,stage-1);renderStage();});
+  byId('next-op').addEventListener('click',()=>{stage=Math.min(6,stage+1);renderStage();});
+  byId('reset-op').addEventListener('click',()=>{stage=0;renderStage();});
+
+  let block=0;
+  const supers=['⁰','¹','²','³','⁴'];
+  function renderStack(){
+    document.querySelectorAll('[data-block]').forEach(b=>{const i=Number(b.dataset.block);b.classList.toggle('active',i===block);b.setAttribute('aria-pressed',String(i===block));});
+    byId('selected-block-num').textContent=`Block ${block}`;
+    byId('block-flow-title').textContent=`X⁽${supers[block]}⁾ → Block ${block} → X⁽${supers[block+1]}⁾`;
+    byId('block-description').textContent=block===0?'Block 0 receives the token and position embeddings. It performs pre-normalized attention and MLP updates, each with a residual shortcut, to produce a new representation for Block 1.':block===3?'Block 3 receives the output of Block 2. Its own learned attention and MLP projections produce the final block representation, which is then passed to the final RMSNorm and vocabulary projection.':`Block ${block} receives the output of Block ${block-1}. Although the shape is unchanged, its independently learned weights can transform the representation before passing it to Block ${block+1}.`;
+    document.querySelectorAll('.timeline .dot').forEach((e,i)=>e.classList.toggle('active',i<=block));
+    ['arr-top','arr-0','arr-1','arr-2','arr-3'].forEach((id,i)=>byId(id).classList.toggle('active',i===block));
+    byId('stack-count').textContent=`Block ${block} · ${block+1} / 4`;
+    byId('previous-stack').disabled=block===0;byId('next-stack').disabled=block===3;
+  }
+  document.querySelectorAll('[data-block]').forEach(b=>b.addEventListener('click',()=>{block=Number(b.dataset.block);renderStack();}));
+  byId('previous-stack').addEventListener('click',()=>{block=Math.max(0,block-1);renderStack();});
+  byId('next-stack').addEventListener('click',()=>{block=Math.min(3,block+1);renderStack();});
+  byId('reset-stack').addEventListener('click',()=>{block=0;renderStack();});
+
+  const shapes=[
+    {label:'Token and position embeddings',answer:'(1, 5, 96)',reason:'Five token positions; each embedding has the 96-feature model width.'},
+    {label:'RMSNorm n1',answer:'(1, 5, 96)',reason:'Normalization operates on the feature values; it does not change the shape.'},
+    {label:'Q projection before head split',answer:'(1, 5, 96)',reason:'The Q linear layer maps 96 input features to 96 projected features for each token.'},
+    {label:'Reshape Q into four heads',answer:'(1, 4, 5, 24)',reason:'96 features are reorganized into 4 heads × 24 features per head.'},
+    {label:'Each head’s attention score matrix',answer:'(1, 4, 5, 5)',reason:'Every head compares each of five query positions with five key positions.'},
+    {label:'Output projection and first residual',answer:'(1, 5, 96)',reason:'After head concatenation and output projection, the result matches x for addition.'},
+    {label:'RMSNorm n2',answer:'(1, 5, 96)',reason:'Second normalization still leaves batch size, sequence length and width unchanged.'},
+    {label:'MLP expansion f1',answer:'(1, 5, 256)',reason:'f1 expands the last dimension from 96 to 256, independently for each position.'},
+    {label:'ReLU hidden activations',answer:'(1, 5, 256)',reason:'ReLU changes individual values, not the number of features.'},
+    {label:'MLP projection f2',answer:'(1, 5, 96)',reason:'f2 projects the 256 hidden features back to 96.'},
+    {label:'Second residual and block output',answer:'(1, 5, 96)',reason:'The MLP update and x_mid have matching shapes for element-wise addition.'}
+  ];
+  const possibilities=['(1, 5, 96)','(1, 5, 256)','(1, 4, 5, 24)','(1, 4, 5, 5)','(1, 5, 97)'];
+  let guesses=Object.fromEntries(shapes.map((_,i)=>[i,'']));let revealed=new Set();
+  function renderShapes(){
+    byId('shape-list').innerHTML=shapes.map((s,i)=>{
+      const show=revealed.has(i),pick=guesses[i],correct=pick===s.answer;
+      const result=show?`<div class="shape-result ${pick?(correct?'correct':'wrong'):''}" role="status">${pick?(correct?'✓ Correct. ':'Not quite. '):'Answer: '}<strong class="mono">${s.answer}</strong> — ${s.reason}</div>`:'';
+      return `<div class="shape-item ${show?'revealed':''}" data-index="${i}"><div class="shape-name-wrap"><div class="shape-name">${String(i+1).padStart(2,'0')} · ${s.label}</div>${result}</div><select class="shape-select" aria-label="Predict shape for ${s.label}" data-guess="${i}" ${show?'disabled':''}><option value="">Choose a shape…</option>${possibilities.map(p=>`<option value="${p}" ${pick===p?'selected':''}>${p}</option>`).join('')}</select><button class="shape-check" type="button" data-reveal="${i}" ${show?'disabled':''}>${show?'Revealed':'Check / Reveal'}</button></div>`;
+    }).join('');
+    byId('shapes-progress').textContent=`${revealed.size} / ${shapes.length} revealed`;
+    byId('shape-correct-counter').textContent=`${[...revealed].filter(i=>guesses[i]===shapes[i].answer).length} checked correct`;
+    byId('show-all-shapes').disabled=revealed.size===shapes.length;
+  }
+  byId('shape-list').addEventListener('change',e=>{const el=e.target.closest('[data-guess]');if(el)guesses[Number(el.dataset.guess)]=el.value;});
+  byId('shape-list').addEventListener('click',e=>{const b=e.target.closest('[data-reveal]');if(b){revealed.add(Number(b.dataset.reveal));renderShapes();}});
+  byId('show-all-shapes').addEventListener('click',()=>{revealed=new Set(shapes.map((_,i)=>i));renderShapes();});
+  byId('reset-shapes').addEventListener('click',()=>{guesses=Object.fromEntries(shapes.map((_,i)=>[i,'']));revealed=new Set();renderShapes();});
+  renderStage();renderStack();renderShapes();chooseTab(1);
+})();
+</script>
+</body>
+</html>
