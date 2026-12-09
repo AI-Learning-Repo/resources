@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 620" width="980" height="620">
-  <defs>
-    <style>
-      .title { font: 700 28px Arial, sans-serif; fill: #16324f; }
-      .sub { font: 400 16px Arial, sans-serif; fill: #3b4a5a; }
-      .label { font: 700 18px Arial, sans-serif; fill: #16324f; }
-      .text { font: 400 15px Arial, sans-serif; fill: #243444; }
-      .small { font: 400 13px Arial, sans-serif; fill: #405266; }
-      .mono { font: 700 15px 'Courier New', monospace; fill: #16324f; }
-      .provided { fill: #e8f1ff; stroke: #3977c9; stroke-width: 2; }
-      .arrow { stroke: #6b7a89; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
-      .light { fill: #f8fbff; stroke: #b8d0f0; stroke-width: 1.5; }
-      .note { fill: #fff7e6; stroke: #d97706; stroke-width: 1.5; }
-    </style>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#6b7a89"/>
-    </marker>
-  </defs>
-
-  <text x="40" y="45" class="title">Provided A2A Architecture — Taco Stand</text>
-  <text x="40" y="74" class="sub">Week 5 style · fixed data · no LLM required</text>
-
-  <rect x="55" y="120" rx="14" ry="14" width="250" height="95" class="provided"/>
-  <text x="180" y="155" text-anchor="middle" class="label">Host Application</text>
-  <text x="180" y="182" text-anchor="middle" class="text">Python notebook</text>
-  <text x="180" y="202" text-anchor="middle" class="small">No LLM · deterministic behavior</text>
-
-  <rect x="365" y="120" rx="14" ry="14" width="250" height="95" class="provided"/>
-  <text x="490" y="155" text-anchor="middle" class="label">Taco Client</text>
-  <text x="490" y="182" text-anchor="middle" class="text">Reusable helper</text>
-  <text x="490" y="202" text-anchor="middle" class="mono">send_menu_request()</text>
-
-  <rect x="675" y="95" rx="14" ry="14" width="250" height="145" class="provided"/>
-  <text x="800" y="130" text-anchor="middle" class="label">Taco Agent</text>
-  <text x="800" y="156" text-anchor="middle" class="text">A2A 1.0 over HTTP</text>
-  <text x="800" y="178" text-anchor="middle" class="small">Port 12001 · Agent Card + menu skill</text>
-  <rect x="700" y="192" rx="10" ry="10" width="200" height="30" class="light"/>
-  <text x="800" y="212" text-anchor="middle" class="small">Chicken Taco = €7.50 · Veggie Taco = €6.50</text>
-
-  <path d="M305 168 L365 168" class="arrow"/>
-  <path d="M615 168 L675 168" class="arrow"/>
-
-  <rect x="85" y="300" rx="14" ry="14" width="840" height="235" class="note"/>
-  <text x="110" y="335" class="label">What students receive in the notebook</text>
-  <text x="110" y="365" class="text">• A working Taco Agent server with fixed menu data.</text>
-  <text x="110" y="392" class="text">• A working reusable helper client that sends a message and extracts the final text.</text>
-  <text x="110" y="419" class="text">• A discovery example that retrieves the Taco Agent Card.</text>
-  <text x="110" y="446" class="text">• An execution example that returns the price of a taco item.</text>
-  <text x="110" y="485" class="text">Expected Taco results:</text>
-  <text x="135" y="512" class="small">Chicken Taco → €7.50</text>
-  <text x="330" y="512" class="small">Veggie Taco → €6.50</text>
-  <text x="515" y="512" class="small">Unknown item → Item not found</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680">
+<rect width="1000" height="680" fill="white"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8Z" fill="#526579"/></marker></defs>
+<text x="35" y="42" font-family="Arial,sans-serif" font-size="29" font-weight="700" text-anchor="start" fill="#17324d">Provided A2A architecture — Mexican Food Agent</text>
+<text x="35" y="72" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#17324d">Week 5 · Stage 1 · A2A SDK 1.3.1 · protocol 1.0</text>
+<rect x="325" y="99" width="350" height="68" rx="12" fill="#eaf2ff" stroke="#3977c9" stroke-width="2"/>
+<text x="500" y="126" font-family="Arial,sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#17324d">Host application</text>
+<text x="500" y="151" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#17324d">Python notebook · No LLM</text>
+<path d="M500 167 V205" fill="none" stroke="#526579" stroke-width="2.5"/>
+<rect x="305" y="205" width="390" height="116" rx="12" fill="#eaf2ff" stroke="#3977c9" stroke-width="2"/>
+<text x="500" y="235" font-family="Arial,sans-serif" font-size="23" font-weight="700" text-anchor="middle" fill="#17324d">Existing client</text>
+<text x="500" y="263" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#17324d">Reusable helper</text>
+<text x="500" y="291" font-family="Arial,sans-serif" font-size="18" font-weight="400" text-anchor="middle" fill="#17324d">send_menu_request()</text>
+<path d="M500 321 V414" fill="none" stroke="#526579" stroke-width="2.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="617" y="373" font-family="Arial,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#17324d">A2A / HTTP</text>
+<rect x="220" y="414" width="560" height="174" rx="12" fill="#eaf2ff" stroke="#3977c9" stroke-width="2"/>
+<text x="500" y="444" font-family="Arial,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#17324d">Mexican Food Agent</text>
+<text x="500" y="471" font-family="Arial,sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#17324d">127.0.0.1:12001 · JSON-RPC · Agent Card / Menu price skill</text>
+<text x="500" y="500" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#17324d">Fixed menu prices (text artifact)</text>
+<text x="500" y="528" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#17324d">Chicken Taco → €7.50     |     Bean Burrito → €8.50</text>
+<text x="500" y="555" font-family="Arial,sans-serif" font-size="19" font-weight="400" text-anchor="middle" fill="#17324d">Unknown item → Item not found</text>
+<text x="500" y="620" font-family="Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#17324d">Provided demonstration: Chicken Taco → €7.50</text>
 </svg>
